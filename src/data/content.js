@@ -12,7 +12,6 @@ export const site = {
   email: 'hello@bunnxr.com',
   github: 'https://github.com/bunnxr',
   githubLabel: 'github.com/bunnxr',
-  resume: '/resume.pdf', // put the PDF in public/resume.pdf
   headline:
     'Cloud and DevOps engineer. I run Kubernetes clusters, the cloud servers under them and the CI/CD pipelines that ship to them.',
   intro:

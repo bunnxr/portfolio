@@ -3,6 +3,8 @@ import '@fontsource-variable/space-grotesk';
 import '@fontsource-variable/roboto-mono';
 import '../styles/global.css';
 import SplitText from '../components/SplitText.astro';
+import { Image } from 'astro:assets';
+import photo from '../assets/me.jpg'; // the round photo in the nav, resized at build time
 import { site, expertise, projects, layers, bench, skills, currentlyStudying } from '../data/content.js';
 
 // the two fonts visible at the top of the page, preloaded so they arrive early
@@ -56,7 +58,9 @@ const year = new Date().getFullYear();
 
   <header class="nav">
     <div class="container nav-inner">
-      <a class="logo" href="#top" aria-label="Back to top"><i></i>{site.handle}</a>
+      <a class="logo" href="#top" aria-label="Back to top">
+        <Image class="avatar" src={photo} alt="" width={34} height={34} densities={[1, 2, 3]} format="webp" loading="eager" />{site.handle}
+      </a>
 
       <nav class="nav-links" aria-label="Sections">
         <span class="nav-pill" aria-hidden="true"></span>
@@ -67,7 +71,6 @@ const year = new Date().getFullYear();
       </nav>
 
       <div class="nav-actions">
-        <a class="btn ghost small hide-on-small" href={site.resume}>Resume</a>
         <a class="btn primary small" href="#contact" data-magnetic>Contact</a>
       </div>
     </div>
@@ -286,7 +289,6 @@ const year = new Date().getFullYear();
           <a class="btn outline" href={site.github} data-magnetic>
             <svg class="icon"><use href="#icon-github" /></svg>{site.githubLabel}
           </a>
-          <a class="btn outline" href={site.resume} data-magnetic>Resume</a>
         </div>
       </div>
     </section>

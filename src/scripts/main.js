@@ -36,6 +36,26 @@ const middleOfScreen = new IntersectionObserver((entries) => {
 
 $$('.layer').forEach((layer) => middleOfScreen.observe(layer));
 
+// the timeline runs from the centre of the first layer to the centre of the
+// last, measured again whenever the cards change size (fonts, window width)
+const layerList = $('.layers');
+const timeline = $('.timeline');
+
+if (layerList && timeline) {
+  const layers = $$('.layer');
+  const first = layers[0];
+  const last = layers[layers.length - 1];
+
+  const fitTimeline = () => {
+    const start = first.offsetTop + first.offsetHeight / 2;
+    const end = last.offsetTop + last.offsetHeight / 2;
+    timeline.style.top = `${start}px`;
+    timeline.style.bottom = `${layerList.offsetHeight - end}px`;
+  };
+
+  new ResizeObserver(fitTimeline).observe(layerList);
+}
+
 // ---- Nav: a pill slides behind the link for the section you're reading ----
 
 const navLinks = $('.nav-links');

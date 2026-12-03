@@ -450,16 +450,19 @@ html.lenis, html.lenis body { height: auto; }
   text-decoration: none;
 }
 
-.logo i {
-  width: 12px;
-  height: 12px;
-  border-radius: 3px;
-  background: var(--accent);
+/* my photo, round, left of the handle */
+.avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  outline: 1px solid rgba(255, 255, 255, .14);
+  outline-offset: 2px;
   transition: transform .6s var(--ease);
 }
 
-.logo:hover i {
-  transform: rotate(90deg);
+.logo:hover .avatar {
+  transform: scale(1.08);
 }
 
 .nav-links {
@@ -523,10 +526,6 @@ html.lenis, html.lenis body { height: auto; }
 
 @media (max-width: 860px) {
   .nav-links { display: none; }
-}
-
-@media (max-width: 420px) {
-  .hide-on-small { display: none; }
 }
 
 
@@ -1083,7 +1082,9 @@ html.lenis, html.lenis body { height: auto; }
   padding-left: 46px;
 }
 
-/* the vertical line on the left, filled in as you scroll (see below) */
+/* the vertical line on the left, filled in as you scroll (see below).
+   main.js sets top and bottom so it runs from the centre of the first card
+   to the centre of the last one. */
 .timeline {
   position: absolute;
   left: 15px;
@@ -1169,7 +1170,7 @@ html.lenis, html.lenis body { height: auto; }
   content: '';
   position: absolute;
   left: -39px;
-  top: 29px;
+  top: calc(50% - 8px); /* centred on the card */
   width: 16px;
   height: 16px;
   border: 2px solid var(--line);
@@ -1319,7 +1320,7 @@ html.lenis, html.lenis body { height: auto; }
   display: inline-block;
   margin-top: clamp(28px, 4vw, 48px);
   padding-bottom: 6px;
-  font: 600 clamp(28px, 6.4vw, 92px)/1.05 var(--font-display);
+  font: 600 clamp(29px, 7.2vw, 98px)/1.05 var(--font-display);
   letter-spacing: -.04em;
   text-decoration: none;
   overflow-wrap: anywhere;

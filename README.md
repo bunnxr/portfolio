@@ -29,11 +29,10 @@ npm run preview
 | `src/scripts/motion.js` | GSAP and Lenis effects, loaded on desktop only |
 | `astro.config.mjs` | Also writes the Early Hints headers for the fonts after each build |
 | `worker.js` | Sends short links on bunnxr.com to the shortener |
-| `public/` | Files served as they are (favicon, resume) |
+| `src/assets/me.jpg` | My photo in the nav (Astro makes small WebP copies of it at build time) |
+| `public/` | Files served as they are (favicon) |
 
 To change any text, edit `content.js`. Adding or removing cards there is fine; the sideways scroll works out its own length.
-
-The resume buttons point to `public/resume.pdf`.
 
 ## Deploying
 
