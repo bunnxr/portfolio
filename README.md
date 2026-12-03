@@ -58,9 +58,11 @@ Domains are set in the dashboard under Settings → Domains & Routes.
 
 ## Animations
 
-- Hero (CSS): the name slides up letter by letter, the headline word by word, then the diagram draws its lines and the dots start moving along them (`animateMotion` in the SVG).
-- Anything with `data-reveal` or `data-split` fades or slides in once when it scrolls into view (IntersectionObserver in `main.js`, animation in CSS).
-- In "How it fits together" the line on the left fills as you scroll (CSS scroll-driven animation) and each layer lights up as it passes the middle.
-- Desktop only (`motion.js`): "What I do" pins and scrolls sideways, Lenis smooths the mouse wheel, buttons follow the cursor a little and the blue cards have a light that follows it.
+- Hero (CSS): the name springs up letter by letter and the headline word by word. The diagram then plays out a deploy: git push, the pipeline runs build · test · image · ship, Kubernetes and AWS come up with a green ping, monitoring and the edge connect, and traffic starts flowing (`animateMotion` in the SVG). The timing of each piece is the `--at` value in `index.astro`.
+- Anything with `data-reveal` or `data-split` comes in once when it scrolls into view (IntersectionObserver in `main.js`, animation in CSS). Text clears from a slight blur, cards land from a small tilt, headings swing up word by word, all on a soft spring (`--spring` in the CSS).
+- The nav pill slides to the section you're reading.
+- In "How it fits together" the line on the left fills as you scroll with a glowing dot on its end (CSS scroll-driven animation), and each layer lights up as it passes the middle.
+- Desktop only (`motion.js`): "What I do" pins and scrolls sideways and the card in the middle brightens, Lenis smooths the mouse wheel, buttons follow the cursor a little, and cards tilt towards the cursor with a light on their border.
+- Small hover details anywhere with a mouse: tags lift, arrows nudge forward, buttons press in when clicked.
 - Reduced motion in the OS turns all of it off.
 - If `main.js` fails to load, everything still shows up after 3 seconds.

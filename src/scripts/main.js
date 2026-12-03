@@ -36,6 +36,37 @@ const middleOfScreen = new IntersectionObserver((entries) => {
 
 $$('.layer').forEach((layer) => middleOfScreen.observe(layer));
 
+// ---- Nav: a pill slides behind the link for the section you're reading ----
+
+const navLinks = $('.nav-links');
+const pill = $('.nav-pill');
+const linkFor = new Map($$('.nav-links a').map((link) => [link.getAttribute('href').slice(1), link]));
+
+function movePill(link) {
+  $$('.nav-links a.current').forEach((current) => current.classList.remove('current'));
+  navLinks.classList.toggle('has-current', Boolean(link));
+  if (!link) return;
+  link.classList.add('current');
+  pill.style.setProperty('--pill-x', `${link.offsetLeft}px`);
+  pill.style.setProperty('--pill-width', `${link.offsetWidth}px`);
+}
+
+// a section counts as "current" while it crosses the middle of the screen
+const currentSection = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    if (entry.isIntersecting) movePill(linkFor.get(entry.target.id));
+    else if (linkFor.get(entry.target.id)?.classList.contains('current')) movePill(null);
+  });
+}, { rootMargin: '-45% 0px -50% 0px' });
+
+linkFor.forEach((link, id) => {
+  const section = document.getElementById(id);
+  if (section) currentSection.observe(section);
+});
+
+// the web font changes link widths, so measure the pill again once it's in
+document.fonts?.ready.then(() => movePill($('.nav-links a.current')));
+
 // ---- Nav: background once you scroll, hides while scrolling down ----
 
 const nav = $('.nav');

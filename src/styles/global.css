@@ -24,7 +24,16 @@
 
   --ease: cubic-bezier(.16, 1, .3, 1);
   --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --spring: var(--ease);
   --page-padding: max(5vw, 20px);
+}
+
+/* A soft spring: overshoots by about 4%, then settles. Browsers that
+   don't support linear() keep the plain ease-out above. */
+@supports (animation-timing-function: linear(0, 1)) {
+  :root {
+    --spring: linear(0, .06 2.5%, .22 6%, .45 11%, .7 17%, .88 24%, .98 31%, 1.03 38%, 1.04 45%, 1.03 54%, 1.01 66%, 1);
+  }
 }
 
 /* While the web fonts load, text shows in a local font resized to take up
@@ -155,12 +164,14 @@ html.lenis, html.lenis body { height: auto; }
 }
 
 /* words and letters split up by SplitText.astro */
+/* the extra padding (cancelled by the negative margin) gives room for the
+   spring to overshoot without clipping the tops and tails of letters */
 .mask {
   display: inline-block;
   overflow: hidden;
   vertical-align: top;
-  padding-bottom: .14em;
-  margin-bottom: -.14em;
+  padding: .1em 0 .14em;
+  margin: -.1em 0 -.14em;
 }
 
 .mask-inner {
@@ -172,17 +183,19 @@ html.lenis, html.lenis body { height: auto; }
    Animations
    ========================================================== */
 
-/* Every animation only says where it starts from, and `both` holds that
-   start until its delay is up. With reduced motion they're all switched
-   off (bottom of the file) and everything just sits in its final place. */
+/* Every animation only says where it starts from. `backwards` holds that
+   start while it waits for its delay; once it's done the element is back
+   to its normal styles, so hover effects can take over. With reduced motion
+   they're all switched off (bottom of the file). */
 
 @keyframes rise {
-  from { transform: translateY(118%); }
+  from { transform: translateY(118%) rotate(var(--from-rotate, 0deg)); }
 }
 
 @keyframes fade-up {
   from {
     opacity: 0;
+    filter: blur(var(--from-blur, 0px));
     transform: translate(var(--from-x, 0), var(--from-y, 28px));
   }
 }
@@ -195,19 +208,48 @@ html.lenis, html.lenis body { height: auto; }
   from { stroke-dashoffset: 1; }
 }
 
+/* Scroll reveals are two animations at once: opacity and blur ease out,
+   while the movement springs, so things land with a small settle.
+   Cards also start tipped back (--from-tilt) and fall flat as they land. */
+@keyframes reveal-fade {
+  from {
+    opacity: 0;
+    filter: blur(var(--from-blur, 0px));
+  }
+}
+
+@keyframes reveal-move {
+  from {
+    transform-origin: 50% 100%;
+    transform: perspective(1000px) translate3d(var(--from-x, 0px), var(--from-y, 42px), 0) rotateX(var(--from-tilt, 0deg));
+  }
+}
+
 /* Things below the hero wait for main.js to add .in when they scroll into view.
    The .js class means scripts are running, so nothing stays hidden without JS. */
 .js [data-reveal]:not(.in) { opacity: 0; }
 .js [data-split]:not(.in) .mask-inner { transform: translateY(118%); }
 
-[data-reveal] { --from-y: 42px; } /* cards and layers set their own further down */
+/* text: rises 42px out of a slight blur (cards and layers change these further down) */
+[data-reveal] {
+  --from-y: 42px;
+  --from-blur: 6px;
+}
 
 [data-reveal].in {
-  animation: fade-up 1.2s var(--ease) var(--delay, 0s) both;
+  animation:
+    reveal-fade .9s var(--ease) var(--delay, 0s) backwards,
+    reveal-move 1.3s var(--spring) var(--delay, 0s) backwards;
+}
+
+/* headings: each word swings up from a slight angle */
+[data-split] .mask-inner {
+  --from-rotate: 6deg;
+  transform-origin: 0 100%;
 }
 
 [data-split].in .mask-inner {
-  animation: rise 1.2s var(--ease) calc(var(--i) * .045s) both;
+  animation: rise 1.25s var(--spring) calc(var(--i) * .045s) backwards;
 }
 
 .actions {
@@ -229,6 +271,16 @@ html.lenis, html.lenis body { height: auto; }
   border: 1px solid var(--line);
   border-radius: 999px;
   white-space: nowrap;
+  transition:
+    transform .4s var(--spring),
+    border-color .3s;
+}
+
+@media (hover: hover) {
+  .tags li:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, currentColor 45%, transparent);
+  }
 }
 
 .pill {
@@ -292,7 +344,20 @@ html.lenis, html.lenis body { height: auto; }
   transition:
     background-color .35s var(--ease),
     color .35s var(--ease),
-    border-color .35s var(--ease);
+    border-color .35s var(--ease),
+    scale .2s var(--ease);
+}
+
+/* a small press when clicked (scale, not transform, so it doesn't fight the magnetic effect) */
+.btn:active { scale: .97; }
+
+.btn .icon {
+  transition: transform .45s var(--spring);
+}
+
+@media (hover: hover) {
+  .btn:hover .icon.arrow { transform: translateX(4px); }
+  .btn:hover .icon:not(.arrow) { transform: translateY(-2px) rotate(-8deg); }
 }
 
 .btn.small {
@@ -398,11 +463,13 @@ html.lenis, html.lenis body { height: auto; }
 }
 
 .nav-links {
+  position: relative;
   display: flex;
   gap: 4px;
 }
 
 .nav-links a {
+  position: relative; /* above the pill */
   padding: 10px 14px;
   border-radius: 999px;
   color: var(--muted);
@@ -411,10 +478,34 @@ html.lenis, html.lenis body { height: auto; }
   transition: color .3s, background-color .3s;
 }
 
-.nav-links a:hover {
+.nav-links a:hover,
+.nav-links a.current {
   color: var(--text);
+}
+
+.nav-links a:hover:not(.current) {
   background: var(--bg-soft);
 }
+
+/* slides behind the link for the section you're reading (moved by main.js) */
+.nav-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: var(--pill-width, 0px);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg-soft);
+  opacity: 0;
+  transform: translateX(var(--pill-x, 0px));
+  transition:
+    transform .6s var(--spring),
+    width .6s var(--spring),
+    opacity .3s;
+}
+
+.nav-links.has-current .nav-pill { opacity: 1; }
 
 .nav-actions {
   display: flex;
@@ -424,7 +515,7 @@ html.lenis, html.lenis body { height: auto; }
 /* intro: logo, links and buttons drop in */
 .nav-inner > * {
   --from-y: -18px;
-  animation: fade-up 1s var(--ease) .2s both;
+  animation: fade-up 1s var(--ease) .2s backwards;
 }
 
 .nav-inner > :nth-child(2) { animation-delay: .28s; }
@@ -446,10 +537,11 @@ html.lenis, html.lenis body { height: auto; }
 /* The hero intro is all CSS, so it starts as soon as the HTML arrives.
    Delays (in seconds) are when each part starts; --i staggers the pieces.
 
-     .1   name, letter by letter        .7   diagram boxes
-     .3   diagram card                  .9   diagram lines draw in
-     .35  headline, word by word        1.5  labels and the dashed link
-     .55  intro text and button         1.8  moving dots                   */
+     .1   name, letter by letter
+     .3   diagram card
+     .35  headline, word by word
+     .55  intro text and button
+     .5 → 3.1  the diagram plays out a deploy (timings are in index.astro) */
 
 .hero {
   min-height: 100svh;
@@ -484,7 +576,7 @@ html.lenis, html.lenis body { height: auto; }
 }
 
 .name .mask-inner {
-  animation: rise 1.3s var(--ease) calc(.1s + var(--i) * .03s) both;
+  animation: rise 1.4s var(--spring) calc(.1s + var(--i) * .03s) backwards;
 }
 
 .headline {
@@ -495,7 +587,9 @@ html.lenis, html.lenis body { height: auto; }
 }
 
 .headline .mask-inner {
-  animation: rise 1.15s var(--ease) calc(.35s + var(--i) * .022s) both;
+  --from-rotate: 4deg;
+  transform-origin: 0 100%;
+  animation: rise 1.25s var(--spring) calc(.35s + var(--i) * .022s) backwards;
 }
 
 .hero-text {
@@ -506,7 +600,8 @@ html.lenis, html.lenis body { height: auto; }
 
 .hero-text,
 .hero-actions {
-  animation: fade-up 1.2s var(--ease) calc(.55s + var(--i) * .09s) both;
+  --from-blur: 6px;
+  animation: fade-up 1.2s var(--ease) calc(.55s + var(--i) * .09s) backwards;
 }
 
 
@@ -524,7 +619,7 @@ html.lenis, html.lenis body { height: auto; }
     linear-gradient(90deg, color-mix(in srgb, var(--accent) 9%, transparent) 1px, transparent 1px);
   background-size: 24px 24px;
   box-shadow: 0 30px 60px -30px color-mix(in srgb, var(--accent) 35%, transparent);
-  animation: diagram-in 1.6s var(--ease) .3s both;
+  animation: diagram-in 1.4s var(--ease) .3s backwards;
 }
 
 @keyframes diagram-in {
@@ -554,9 +649,11 @@ html.lenis, html.lenis body { height: auto; }
   stroke-linecap: round;
 }
 
+/* --at on each element (set in index.astro) is when it starts */
+
 .diagram .link.solid {
   stroke-dasharray: 1; /* paths have pathLength="1", so this is one full-length dash */
-  animation: draw-line 1.1s var(--ease-in-out) calc(.9s + var(--i) * .12s) both;
+  animation: draw-line .45s var(--ease-in-out) var(--at) backwards;
 }
 
 .diagram .link.dashed {
@@ -566,18 +663,76 @@ html.lenis, html.lenis body { height: auto; }
 
 .diagram .link.dashed,
 .diagram .label {
-  animation: fade-in .8s var(--ease) calc(1.5s + var(--i) * .05s) both;
+  animation: fade-in .6s var(--ease) var(--at) backwards;
 }
 
 .diagram .node {
   --from-y: 14px;
-  animation: fade-up 1s var(--ease) calc(.7s + var(--i) * .07s) both;
+  animation: fade-up .9s var(--spring) var(--at) backwards;
 }
 
 .diagram .node-box {
   fill: var(--card);
   stroke: var(--line);
   stroke-width: 1.2;
+  /* border flashes as the box comes up */
+  animation: flash-border 1.2s var(--ease) calc(var(--at) + .15s) backwards;
+}
+
+@keyframes flash-border {
+  25% { stroke: var(--accent-light); }
+}
+
+/* the pipeline square spins while the stages run */
+.diagram .node-square {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spin 1.1s var(--ease-in-out) 1.1s backwards;
+}
+
+@keyframes spin {
+  from { transform: rotate(-450deg); }
+}
+
+/* build · test · image · ship light up one by one */
+.diagram .stage {
+  animation: run-stage .55s ease var(--at);
+}
+
+@keyframes run-stage {
+  35% { fill: var(--accent-light); }
+}
+
+/* status dots pop in, then send out a ping as the service comes up */
+.diagram .node-status {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pop .5s var(--spring) calc(var(--at) + .3s) backwards;
+}
+
+@keyframes pop {
+  from { transform: scale(0); }
+}
+
+.diagram .node-ping {
+  fill: none;
+  stroke: var(--green);
+  stroke-width: 2;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ping-ring 1.1s var(--ease) var(--at) 2;
+}
+
+@keyframes ping-ring {
+  from {
+    opacity: .9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(3.2);
+  }
 }
 
 .diagram .node-shadow {
@@ -607,7 +762,7 @@ html.lenis, html.lenis body { height: auto; }
 
 .diagram .packet {
   fill: var(--orange);
-  animation: fade-in .6s var(--ease) calc(1.8s + var(--i) * .06s) both;
+  animation: fade-in .6s var(--ease) var(--at) backwards;
 }
 
 .diagram .packet.accent { fill: var(--accent); }
@@ -695,12 +850,21 @@ html.lenis, html.lenis body { height: auto; }
   scroll-snap-align: start;
   scroll-margin-inline: var(--page-padding);
   --from-y: 50px;
+  --from-tilt: 12deg;
+  --from-blur: 0px;
   transition:
     border-color .5s var(--ease),
-    background-color .5s var(--ease);
+    background-color .5s var(--ease),
+    transform .6s var(--ease);
 }
 
-/* light that follows the mouse (position set in main.js) */
+/* desktop: the card nearest the middle of the sideways scroll is brightest (set in motion.js) */
+.work.pinned .card.focus {
+  border-color: rgba(255, 255, 255, .34);
+  background: rgba(255, 255, 255, .1);
+}
+
+/* light that follows the mouse (position set in motion.js) */
 .card::before {
   content: '';
   position: absolute;
@@ -807,6 +971,9 @@ html.lenis, html.lenis body { height: auto; }
 
 .project {
   --from-y: 44px;
+  --from-tilt: 12deg;
+  --from-blur: 0px;
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -816,7 +983,8 @@ html.lenis, html.lenis body { height: auto; }
   background: var(--card);
   transition:
     border-color .5s var(--ease),
-    box-shadow .5s var(--ease);
+    box-shadow .5s var(--ease),
+    transform .6s var(--ease);
 }
 
 .project:hover {
@@ -915,7 +1083,7 @@ html.lenis, html.lenis body { height: auto; }
   padding-left: 46px;
 }
 
-/* the vertical line on the left, filled in by main.js as you scroll */
+/* the vertical line on the left, filled in as you scroll (see below) */
 .timeline {
   position: absolute;
   left: 15px;
@@ -934,14 +1102,38 @@ html.lenis, html.lenis body { height: auto; }
   transform-origin: top;
 }
 
+/* a glowing dot that rides the end of the filled line */
+.timeline-dot {
+  display: none;
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: var(--orange);
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--orange) 25%, transparent),
+    0 0 18px 4px color-mix(in srgb, var(--orange) 55%, transparent);
+}
+
 /* The line fills in while you scroll through the layers: from when their top
    is 65% down the screen until their bottom is 55% down. Browsers without
-   scroll-driven animations just show it full. */
+   scroll-driven animations just show it full, without the dot. */
 @supports (animation-timeline: view()) {
   .layers { view-timeline: --layers; }
 
-  .timeline i {
-    animation: fill-down linear both;
+  .timeline i { animation: fill-down linear both; }
+
+  .timeline-dot {
+    display: block;
+    animation: ride-down linear both;
+  }
+
+  /* after the `animation` lines above, which would reset these */
+  .timeline i,
+  .timeline-dot {
     animation-timeline: --layers;
     animation-range: cover 35vh cover calc(100% - 55vh);
   }
@@ -951,8 +1143,14 @@ html.lenis, html.lenis body { height: auto; }
   from { transform: scaleY(0); }
 }
 
+@keyframes ride-down {
+  from { top: 0%; }
+  to { top: 100%; }
+}
+
 .layer {
   --from-y: 40px; /* phones: rise up (sliding in from the side would overflow the screen) */
+  --from-blur: 0px;
   position: relative;
   margin-bottom: 16px;
   padding: 24px 26px;
@@ -1037,13 +1235,17 @@ html.lenis, html.lenis body { height: auto; }
 
 .skill {
   --from-y: 44px;
+  --from-tilt: 12deg;
+  --from-blur: 0px;
+  position: relative;
   padding: 26px;
   border: 1px solid var(--line);
   border-radius: 20px;
   background: var(--card);
   transition:
     border-color .5s var(--ease),
-    box-shadow .5s var(--ease);
+    box-shadow .5s var(--ease),
+    transform .6s var(--ease);
 }
 
 .skill:hover {
@@ -1052,6 +1254,50 @@ html.lenis, html.lenis body { height: auto; }
 }
 
 .skill h3 { margin-bottom: 16px; }
+
+
+/* ==========================================================
+   Card hover (mouse only)
+   ========================================================== */
+
+/* motion.js sets --tilt-x/--tilt-y from where the cursor is on the card,
+   and --mouse-x/--mouse-y for the light on the border. */
+@media (hover: hover) and (pointer: fine) {
+  .card,
+  .project,
+  .skill {
+    /* same functions in the same order as the reveal-move keyframe, so the
+       two blend smoothly instead of jumping */
+    transform: perspective(1000px) translate3d(0, 0, 0) rotateX(var(--tilt-y, 0deg)) rotateY(var(--tilt-x, 0deg));
+  }
+
+  /* a ring just inside the border that lights up near the cursor */
+  .card::after,
+  .project::after,
+  .skill::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(220px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), var(--glow, var(--accent-light)), transparent 70%);
+    /* keep only the 1px padding ring */
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    transition: opacity .4s var(--ease);
+  }
+
+  .card { --glow: #fff; }
+
+  .card:hover::after,
+  .project:hover::after,
+  .skill:hover::after {
+    opacity: 1;
+  }
+}
 
 
 /* ==========================================================
@@ -1227,5 +1473,8 @@ html.lenis, html.lenis body { height: auto; }
   .js [data-reveal]:not(.in) { opacity: 1; }
   .js [data-split]:not(.in) .mask-inner { transform: none; }
 
-  .diagram .packet { display: none; }
+  .diagram .packet,
+  .timeline-dot {
+    display: none;
+  }
 }
