@@ -1,0 +1,270 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource-variable/space-grotesk';
+import '@fontsource-variable/roboto-mono';
+import '../styles/global.css';
+import { site, tools, expertise, projects, layers, bench, skills, studying } from '../data/content.js';
+
+const loop = [...tools, ...tools];
+const year = new Date().getFullYear();
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{site.title}</title>
+  <meta name="description" content={site.description} />
+  <meta name="theme-color" content="#1240e0" />
+  <link rel="canonical" href={site.url} />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content={site.title} />
+  <meta property="og:description" content={site.description} />
+  <meta property="og:url" content={site.url} />
+  <meta name="twitter:card" content="summary" />
+  <script is:inline>
+    document.documentElement.classList.add('js');
+    setTimeout(function () { if (!window.__motion) document.documentElement.classList.remove('js'); }, 2500);
+  </script>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 9.5 4.25 4.25 0 0 0 7 18z"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/></symbol>
+    <symbol id="i-k8s" viewBox="0 0 24 24"><path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7z"/><circle cx="12" cy="12" r="3"/><path d="M12 5.5V9M12 15v3.5M6.4 8.8l3 1.7M14.6 13.5l3 1.7M6.4 15.2l3-1.7M14.6 10.5l3-1.7"/></symbol>
+    <symbol id="i-pipe" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M7.5 12h4c2 0 2.5-6 5-6M11.5 12c2 0 2.5 6 5 6"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="M12 3 3.5 7.5v9L12 21l8.5-4.5v-9z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9H4z"/><rect x="9" y="13" width="6" height="7" rx="1"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></symbol>
+  </svg>
+
+  <div class="progress" aria-hidden="true"></div>
+
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="logo" href="#top" aria-label="Back to top"><i></i>{site.handle}</a>
+      <nav class="links" aria-label="Sections">
+        <a href="#work">Expertise</a>
+        <a href="#projects">Projects</a>
+        <a href="#stack">Stack</a>
+        <a href="#skills">Skills</a>
+      </nav>
+      <div class="nav-cta">
+        <a class="btn ghost small hide-sm" href={site.resume}>Résumé</a>
+        <a class="btn primary small" href="#contact" data-magnetic>Contact</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="top">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="chip" data-intro><span class="live"></span>{site.status}</p>
+          <h1 class="name"><span class="line">{site.first}</span><span class="line">{site.last}</span></h1>
+          <p class="lead">{site.lead}</p>
+          <p class="sub" data-intro>{site.sub}</p>
+          <div class="ctas" data-intro>
+            <a class="btn primary" href="#work" data-magnetic>See the work <svg class="ic"><use href="#i-arrow" /></svg></a>
+            <button class="btn ghost" type="button" data-copy={site.email} data-magnetic><svg class="ic"><use href="#i-copy" /></svg>{site.email}</button>
+          </div>
+        </div>
+
+        <figure class="topo" aria-label="Diagram of how I ship: a git push runs a CI/CD pipeline that deploys to Kubernetes and AWS, monitored and served through Cloudflare">
+          <svg viewBox="0 0 480 440" role="img" aria-hidden="true">
+            <path id="l1" class="link solid" d="M240 76 L240 124" />
+            <path id="l2" class="link solid" d="M300 188 C300 222 380 218 380 252" />
+            <path id="l3" class="link solid" d="M180 188 C180 222 100 218 100 252" />
+            <path id="l4" class="link dash" d="M188 284 L292 284" />
+            <path id="l5" class="link solid" d="M100 316 L100 364" />
+            <path id="l6" class="link solid" d="M380 316 L380 364" />
+
+            <text class="lbl" x="106" y="226" text-anchor="end">Rollout</text>
+            <text class="lbl" x="374" y="226">Deploy</text>
+            <text class="lbl ts" x="240" y="274" text-anchor="middle">Same images</text>
+
+            <g class="node">
+              <rect class="sh" x="156" y="16" width="168" height="60" rx="14" />
+              <rect class="bx" x="156" y="12" width="168" height="60" rx="14" />
+              <text class="nt" x="176" y="38">git push</text>
+              <text class="ns" x="176" y="57">Code on GitHub</text>
+            </g>
+            <g class="node cf">
+              <rect class="sh" x="110" y="128" width="260" height="60" rx="14" />
+              <rect class="bx" x="110" y="124" width="260" height="60" rx="14" />
+              <rect class="sq" x="128" y="142" width="12" height="12" rx="3" />
+              <text class="nt" x="150" y="153">CI/CD pipeline</text>
+              <text class="ns" x="128" y="172">build · test · image · ship</text>
+            </g>
+            <g class="node">
+              <rect class="sh" x="12" y="256" width="176" height="60" rx="14" />
+              <rect class="bx" x="12" y="252" width="176" height="60" rx="14" />
+              <circle class="up" cx="170" cy="270" r="4" />
+              <text class="nt" x="30" y="278">Kubernetes</text>
+              <text class="ns" x="30" y="297">Pods · Services</text>
+            </g>
+            <g class="node">
+              <rect class="sh" x="292" y="256" width="176" height="60" rx="14" />
+              <rect class="bx" x="292" y="252" width="176" height="60" rx="14" />
+              <circle class="up" cx="450" cy="270" r="4" />
+              <text class="nt" x="310" y="278">AWS</text>
+              <text class="ns" x="310" y="297">EC2 · Docker hosts</text>
+            </g>
+            <g class="node">
+              <rect class="sh" x="12" y="368" width="176" height="60" rx="14" />
+              <rect class="bx" x="12" y="364" width="176" height="60" rx="14" />
+              <text class="nt" x="30" y="390">Monitoring</text>
+              <text class="ns" x="30" y="409">Prometheus · Grafana</text>
+            </g>
+            <g class="node">
+              <rect class="sh" x="292" y="368" width="176" height="60" rx="14" />
+              <rect class="bx" x="292" y="364" width="176" height="60" rx="14" />
+              <text class="nt" x="310" y="390">Cloudflare edge</text>
+              <text class="ns" x="310" y="409">DNS · Access · R2</text>
+            </g>
+
+            <circle class="pk" r="4"><animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#l1" /></animateMotion></circle>
+            <circle class="pk" r="4"><animateMotion dur="2.2s" begin="0.4s" repeatCount="indefinite"><mpath href="#l2" /></animateMotion></circle>
+            <circle class="pk" r="4"><animateMotion dur="2.2s" begin="1.1s" repeatCount="indefinite"><mpath href="#l3" /></animateMotion></circle>
+            <circle class="pk ts" r="4"><animateMotion dur="1.8s" begin="0.7s" repeatCount="indefinite"><mpath href="#l5" /></animateMotion></circle>
+            <circle class="pk ts" r="4"><animateMotion dur="2.6s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#l4" /></animateMotion></circle>
+            <circle class="pk" r="4"><animateMotion dur="2s" begin="0.9s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#l6" /></animateMotion></circle>
+          </svg>
+          <figcaption>How I ship, from commit to production</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        {loop.map((t) => (<span class="mq">{t}</span>))}
+      </div>
+    </div>
+
+    <section class="work" id="work">
+      <div class="wrap work-head">
+        <div>
+          <h2 data-split>What I do</h2>
+          <p class="work-sub" data-reveal>Day to day: clusters, pipelines, containers and the cloud servers underneath them.</p>
+        </div>
+        <p class="work-hint" data-reveal>Scroll to move through <svg class="ic"><use href="#i-arrow" /></svg></p>
+      </div>
+      <div class="work-view">
+        <div class="work-track">
+          {expertise.map((p) => (
+            <article class="card">
+              <div class="card-top">
+                <span class="card-ic"><svg><use href={p.icon} /></svg></span>
+                <span class="card-tag">{p.tag}</span>
+              </div>
+              <h3>{p.title}</h3>
+              <p>{p.body}</p>
+              <ul class="tags">
+                {p.stack.map((s) => (<li>{s}</li>))}
+              </ul>
+            </article>
+          ))}
+        </div>
+      </div>
+      <div class="work-bar" aria-hidden="true"><i></i></div>
+    </section>
+
+    <section class="projects band" id="projects">
+      <div class="wrap">
+        <h2 data-split>Things I’ve built</h2>
+        <p class="section-sub" data-reveal>Side projects I run myself, at the edge and in the cloud.</p>
+        <div class="proj-grid">
+          {projects.map((p) => (
+            <article class="proj">
+              <div class="proj-top">
+                <span class="proj-tag">{p.tag}</span>
+                <span class="pill" data-status={p.status}><i></i>{p.status}</span>
+              </div>
+              <h3>{p.title}</h3>
+              <p>{p.body}</p>
+              <ul class="tags">
+                {p.stack.map((s) => (<li>{s}</li>))}
+              </ul>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="stack band" id="stack">
+      <div class="wrap stack-grid">
+        <div class="stack-intro">
+          <h2 data-split>How it fits together</h2>
+          <p data-reveal>Code goes from a git push to production through a pipeline. Public traffic comes in through Cloudflare, private services stay on the tailnet or behind Access, and every server is monitored from somewhere else.</p>
+          <div class="bench" data-reveal>
+            <h3>On the bench</h3>
+            <ul>
+              {bench.map((b) => (<li><strong>{b.t}</strong><span>{b.d}</span></li>))}
+            </ul>
+          </div>
+        </div>
+        <div class="layers">
+          <div class="spine" aria-hidden="true"><i></i></div>
+          {layers.map((l) => (
+            <div class="layer">
+              <p class="k">{l.k}</p>
+              <h3>{l.name}</h3>
+              <p>{l.body}</p>
+              <ul class="tags">
+                {l.chips.map((c) => (<li>{c}</li>))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="skills band" id="skills">
+      <div class="wrap">
+        <h2 data-split>Skills and tools</h2>
+        <p class="studying" data-reveal><span class="live"></span>{studying}</p>
+        <div class="skill-grid">
+          {skills.map((g) => (
+            <div class="skill" data-reveal>
+              <h3>{g.h}</h3>
+              <ul class="tags">
+                {g.items.map((it) => (<li>{it}</li>))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="contact" id="contact">
+      <div class="wrap">
+        <h2 data-split>Have infrastructure that needs running? Let’s talk.</h2>
+        <a class="mail" href={'mailto:' + site.email} data-reveal>{site.email}</a>
+        <div class="ctas" data-reveal>
+          <button class="btn light" type="button" data-copy={site.email} data-magnetic><svg class="ic"><use href="#i-copy" /></svg>Copy email</button>
+          <a class="btn outline" href={site.github} data-magnetic><svg class="ic"><use href="#i-github" /></svg>{site.githubLabel}</a>
+          <a class="btn outline" href={site.resume} data-magnetic>Résumé</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <p>© {year} {site.name}</p>
+      <p>Built with Astro, GSAP and Lenis. Served from Cloudflare’s edge.</p>
+      <p>India · <span data-clock>IST</span></p>
+    </div>
+  </footer>
+
+  <div class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    import '../scripts/main.js';
+  </script>
+</body>
+</html>

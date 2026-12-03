@@ -1,0 +1,12 @@
+// Cloudflare Workers, static assets only (no Worker script needed).
+// Deploy with: npm run deploy
+{
+  "name": "portfolio",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+  // To serve it on your domain, uncomment and pick the hostname:
+  // ,"routes": [{ "pattern": "bunnxr.com", "custom_domain": true }]
+}
