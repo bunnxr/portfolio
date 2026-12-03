@@ -1,0 +1,21 @@
+---
+// Splits text into words (or letters), each in its own mask, so the CSS can
+// slide them up one after another. Screen readers get the plain text instead.
+//
+//   <SplitText text="What I do" />
+//   <SplitText text="Kripesh" by="letter" />
+//
+// Each piece gets --i (its position) for staggering. `start` offsets it, so
+// two lines can continue the same count.
+interface Props {
+  text: string;
+  by?: 'word' | 'letter';
+  start?: number;
+}
+
+const { text, by = 'word', start = 0 } = Astro.props;
+const parts = by === 'letter' ? [...text] : text.split(' ');
+---
+<span class="sr-only">{text}</span><span aria-hidden="true">{parts.map((part, i) => (
+  <Fragment>{by === 'word' && i > 0 && ' '}<span class="mask"><span class="mask-inner" style={`--i: ${start + i}`}>{part}</span></span></Fragment>
+))}</span>

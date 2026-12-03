@@ -1,9 +1,13 @@
 ---
-import '@fontsource-variable/inter';
 import '@fontsource-variable/space-grotesk';
 import '@fontsource-variable/roboto-mono';
 import '../styles/global.css';
+import SplitText from '../components/SplitText.astro';
 import { site, expertise, projects, layers, bench, skills, currentlyStudying } from '../data/content.js';
+
+// the two fonts visible at the top of the page, preloaded so they arrive early
+import monoFont from '@fontsource-variable/roboto-mono/files/roboto-mono-latin-wght-normal.woff2?url';
+import displayFont from '@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url';
 
 const year = new Date().getFullYear();
 ---
@@ -17,6 +21,8 @@ const year = new Date().getFullYear();
   <meta name="theme-color" content="#050609" />
   <link rel="canonical" href={site.url} />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preload" href={monoFont} as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
 
   <meta property="og:type" content="website" />
   <meta property="og:title" content={site.title} />
@@ -24,13 +30,13 @@ const year = new Date().getFullYear();
   <meta property="og:url" content={site.url} />
   <meta name="twitter:card" content="summary" />
 
-  <!-- Hide the hero until main.js has set up the intro animation.
-       If the script hasn't loaded after 2.5s, show the page anyway. -->
+  <!-- With JS on, sections below the hero start hidden and fade in as you scroll.
+       If main.js hasn't loaded after 3s, just show everything. -->
   <script is:inline>
     document.documentElement.classList.add('js');
     setTimeout(function () {
-      if (!window.motionLoaded) document.documentElement.classList.remove('js');
-    }, 2500);
+      if (!window.revealsReady) document.documentElement.classList.remove('js');
+    }, 3000);
   </script>
 </head>
 <body>
@@ -72,13 +78,13 @@ const year = new Date().getFullYear();
       <div class="container hero-grid">
         <div class="hero-copy">
           <h1 class="name">
-            <span class="line">{site.firstName}</span>
-            <span class="line">{site.lastName}</span>
+            <span class="line"><SplitText text={site.firstName} by="letter" /></span>
+            <span class="line"><SplitText text={site.lastName} by="letter" start={site.firstName.length} /></span>
           </h1>
-          <p class="headline">{site.headline}</p>
-          <p class="hero-text" data-intro>{site.intro}</p>
+          <p class="headline"><SplitText text={site.headline} /></p>
+          <p class="hero-text" style="--i: 0">{site.intro}</p>
 
-          <div class="actions" data-intro>
+          <div class="actions hero-actions" style="--i: 1">
             <a class="btn primary" href="#work" data-magnetic>
               See the work <svg class="icon"><use href="#icon-arrow" /></svg>
             </a>
@@ -89,64 +95,65 @@ const year = new Date().getFullYear();
              small circles at the bottom travel along those paths. -->
         <figure class="diagram" aria-label="Diagram of how I ship: a git push runs a CI/CD pipeline that deploys to Kubernetes and AWS, monitored and served through Cloudflare">
           <svg viewBox="0 0 480 440" role="img" aria-hidden="true">
-            <path id="link-1" class="link solid" d="M240 76 L240 124" />
-            <path id="link-2" class="link solid" d="M300 188 C300 222 380 218 380 252" />
-            <path id="link-3" class="link solid" d="M180 188 C180 222 100 218 100 252" />
-            <path id="link-4" class="link dashed" d="M188 284 L292 284" />
-            <path id="link-5" class="link solid" d="M100 316 L100 364" />
-            <path id="link-6" class="link solid" d="M380 316 L380 364" />
+            <!-- pathLength="1" lets the CSS draw each line in, whatever its real length -->
+            <path id="link-1" class="link solid" pathLength="1" style="--i: 0" d="M240 76 L240 124" />
+            <path id="link-2" class="link solid" pathLength="1" style="--i: 1" d="M300 188 C300 222 380 218 380 252" />
+            <path id="link-3" class="link solid" pathLength="1" style="--i: 2" d="M180 188 C180 222 100 218 100 252" />
+            <path id="link-4" class="link dashed" style="--i: 0" d="M188 284 L292 284" />
+            <path id="link-5" class="link solid" pathLength="1" style="--i: 3" d="M100 316 L100 364" />
+            <path id="link-6" class="link solid" pathLength="1" style="--i: 4" d="M380 316 L380 364" />
 
-            <text class="label" x="106" y="226" text-anchor="end">Rollout</text>
-            <text class="label" x="374" y="226">Deploy</text>
-            <text class="label accent" x="240" y="274" text-anchor="middle">Same images</text>
+            <text class="label" style="--i: 1" x="106" y="226" text-anchor="end">Rollout</text>
+            <text class="label" style="--i: 2" x="374" y="226">Deploy</text>
+            <text class="label accent" style="--i: 3" x="240" y="274" text-anchor="middle">Same images</text>
 
-            <g class="node">
+            <g class="node" style="--i: 0">
               <rect class="node-shadow" x="156" y="16" width="168" height="60" rx="14" />
               <rect class="node-box" x="156" y="12" width="168" height="60" rx="14" />
               <text class="node-title" x="176" y="38">git push</text>
               <text class="node-sub" x="176" y="57">Code on GitHub</text>
             </g>
-            <g class="node main">
+            <g class="node main" style="--i: 1">
               <rect class="node-shadow" x="110" y="128" width="260" height="60" rx="14" />
               <rect class="node-box" x="110" y="124" width="260" height="60" rx="14" />
               <rect class="node-square" x="128" y="142" width="12" height="12" rx="3" />
               <text class="node-title" x="150" y="153">CI/CD pipeline</text>
               <text class="node-sub" x="128" y="172">build · test · image · ship</text>
             </g>
-            <g class="node">
+            <g class="node" style="--i: 2">
               <rect class="node-shadow" x="12" y="256" width="176" height="60" rx="14" />
               <rect class="node-box" x="12" y="252" width="176" height="60" rx="14" />
               <circle class="node-status" cx="170" cy="270" r="4" />
               <text class="node-title" x="30" y="278">Kubernetes</text>
               <text class="node-sub" x="30" y="297">Pods · Services</text>
             </g>
-            <g class="node">
+            <g class="node" style="--i: 3">
               <rect class="node-shadow" x="292" y="256" width="176" height="60" rx="14" />
               <rect class="node-box" x="292" y="252" width="176" height="60" rx="14" />
               <circle class="node-status" cx="450" cy="270" r="4" />
               <text class="node-title" x="310" y="278">AWS</text>
               <text class="node-sub" x="310" y="297">EC2 · Docker hosts</text>
             </g>
-            <g class="node">
+            <g class="node" style="--i: 4">
               <rect class="node-shadow" x="12" y="368" width="176" height="60" rx="14" />
               <rect class="node-box" x="12" y="364" width="176" height="60" rx="14" />
               <text class="node-title" x="30" y="390">Monitoring</text>
               <text class="node-sub" x="30" y="409">Prometheus · Grafana</text>
             </g>
-            <g class="node">
+            <g class="node" style="--i: 5">
               <rect class="node-shadow" x="292" y="368" width="176" height="60" rx="14" />
               <rect class="node-box" x="292" y="364" width="176" height="60" rx="14" />
               <text class="node-title" x="310" y="390">Cloudflare edge</text>
               <text class="node-sub" x="310" y="409">DNS · Access · R2</text>
             </g>
 
-            <circle class="packet" r="4"><animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#link-1" /></animateMotion></circle>
-            <circle class="packet" r="4"><animateMotion dur="2.2s" begin="0.4s" repeatCount="indefinite"><mpath href="#link-2" /></animateMotion></circle>
-            <circle class="packet" r="4"><animateMotion dur="2.2s" begin="1.1s" repeatCount="indefinite"><mpath href="#link-3" /></animateMotion></circle>
-            <circle class="packet accent" r="4"><animateMotion dur="1.8s" begin="0.7s" repeatCount="indefinite"><mpath href="#link-5" /></animateMotion></circle>
+            <circle class="packet" style="--i: 0" r="4"><animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#link-1" /></animateMotion></circle>
+            <circle class="packet" style="--i: 1" r="4"><animateMotion dur="2.2s" begin="0.4s" repeatCount="indefinite"><mpath href="#link-2" /></animateMotion></circle>
+            <circle class="packet" style="--i: 2" r="4"><animateMotion dur="2.2s" begin="1.1s" repeatCount="indefinite"><mpath href="#link-3" /></animateMotion></circle>
+            <circle class="packet accent" style="--i: 3" r="4"><animateMotion dur="1.8s" begin="0.7s" repeatCount="indefinite"><mpath href="#link-5" /></animateMotion></circle>
             <!-- these two run backwards along their path (keyPoints 1 to 0) -->
-            <circle class="packet accent" r="4"><animateMotion dur="2.6s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#link-4" /></animateMotion></circle>
-            <circle class="packet" r="4"><animateMotion dur="2s" begin="0.9s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#link-6" /></animateMotion></circle>
+            <circle class="packet accent" style="--i: 4" r="4"><animateMotion dur="2.6s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#link-4" /></animateMotion></circle>
+            <circle class="packet" style="--i: 5" r="4"><animateMotion dur="2s" begin="0.9s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear"><mpath href="#link-6" /></animateMotion></circle>
           </svg>
           <figcaption>How I ship, from commit to production</figcaption>
         </figure>
@@ -157,7 +164,7 @@ const year = new Date().getFullYear();
     <section class="work" id="work">
       <div class="container work-head">
         <div>
-          <h2 data-split>What I do</h2>
+          <h2 data-split><SplitText text="What I do" /></h2>
           <p class="work-intro" data-reveal>Day to day: clusters, pipelines, containers and the cloud servers underneath them.</p>
         </div>
         <p class="work-hint" data-reveal>Scroll to move through <svg class="icon"><use href="#icon-arrow" /></svg></p>
@@ -166,7 +173,7 @@ const year = new Date().getFullYear();
       <div class="work-view">
         <div class="work-track">
           {expertise.map((item) => (
-            <article class="card">
+            <article class="card" data-reveal>
               <div class="card-top">
                 <span class="card-icon"><svg><use href={item.icon} /></svg></span>
                 <span class="card-tag">{item.tag}</span>
@@ -187,12 +194,12 @@ const year = new Date().getFullYear();
     <!-- Projects -->
     <section class="projects section" id="projects">
       <div class="container">
-        <h2 data-split>Things I’ve built</h2>
+        <h2 data-split><SplitText text="Things I’ve built" /></h2>
         <p class="section-intro" data-reveal>Side projects I run myself, at the edge and in the cloud.</p>
 
         <div class="project-grid">
           {projects.map((project) => (
-            <article class="project">
+            <article class="project" data-reveal>
               <div class="project-top">
                 <span class="project-tag">{project.tag}</span>
                 <span class="pill" data-status={project.status}><i></i>{project.status}</span>
@@ -212,7 +219,7 @@ const year = new Date().getFullYear();
     <section class="stack section" id="stack">
       <div class="container stack-grid">
         <div class="stack-intro">
-          <h2 data-split>How it fits together</h2>
+          <h2 data-split><SplitText text="How it fits together" /></h2>
           <p data-reveal>Code goes from a git push to production through a pipeline. Public traffic comes in through Cloudflare, private services stay on the tailnet or behind Access, and every server is monitored from somewhere else.</p>
 
           <div class="bench" data-reveal>
@@ -228,7 +235,7 @@ const year = new Date().getFullYear();
         <div class="layers">
           <div class="timeline" aria-hidden="true"><i></i></div>
           {layers.map((layer) => (
-            <div class="layer">
+            <div class="layer" data-reveal>
               <p class="layer-tag">{layer.tag}</p>
               <h3>{layer.title}</h3>
               <p>{layer.body}</p>
@@ -244,7 +251,7 @@ const year = new Date().getFullYear();
     <!-- Skills -->
     <section class="skills section" id="skills">
       <div class="container">
-        <h2 data-split>Skills and tools</h2>
+        <h2 data-split><SplitText text="Skills and tools" /></h2>
         <p class="studying" data-reveal><span class="live-dot"></span>{currentlyStudying}</p>
 
         <div class="skill-grid">
@@ -263,7 +270,7 @@ const year = new Date().getFullYear();
     <!-- Contact -->
     <section class="contact" id="contact">
       <div class="container">
-        <h2 data-split>Have infrastructure that needs running? Let’s talk.</h2>
+        <h2 data-split><SplitText text="Have infrastructure that needs running? Let’s talk." /></h2>
         <a class="contact-email" href={`mailto:${site.email}`} data-reveal>{site.email}</a>
 
         <div class="actions" data-reveal>

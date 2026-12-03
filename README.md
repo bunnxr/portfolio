@@ -23,8 +23,11 @@ npm run preview
 |---|---|
 | `src/data/content.js` | All the text: headline, cards, projects, skills, links |
 | `src/pages/index.astro` | The page itself, including the pipeline diagram (SVG) |
-| `src/styles/global.css` | All styles, colours at the top |
-| `src/scripts/main.js` | Smooth scroll and animations |
+| `src/components/SplitText.astro` | Splits headings into words/letters for the slide-up animation |
+| `src/styles/global.css` | All styles and the hero intro animation, colours at the top |
+| `src/scripts/main.js` | Small script for every device: scroll reveals, nav, copy email |
+| `src/scripts/motion.js` | GSAP and Lenis effects, loaded on desktop only |
+| `astro.config.mjs` | Also writes the Early Hints headers for the fonts after each build |
 | `worker.js` | Sends short links on bunnxr.com to the shortener |
 | `public/` | Files served as they are (favicon, resume) |
 
@@ -45,12 +48,19 @@ Domains are set in the dashboard under Settings → Domains & Routes.
 
 **Caching.** Everything in `dist/` is served from Cloudflare's edge. Files in `/_astro/` have a hash in their name, so `public/_headers` caches them for a year. HTML is revalidated on every visit, so a new deploy shows up immediately.
 
+## Keeping it fast
+
+- The hero intro is plain CSS, so the page shows up as soon as the HTML arrives, without waiting for any JavaScript.
+- Phones load about 1.5 KB of JS in total. GSAP and Lenis (about 50 KB) only load on desktop, after the page is idle.
+- CSS is inlined into the HTML, so there's no extra request before the first paint.
+- The two fonts at the top are preloaded, and sent as Early Hints if that's turned on for the zone (Speed → Settings → Content Optimization → Early Hints). Body text uses the system font.
+- Fallback fonts are resized to match the web fonts (`@font-face ... fallback` in the CSS), so nothing jumps when they load. If a font changes, those numbers need recalculating from its metrics.
+
 ## Animations
 
-- Lenis does the smooth scrolling and runs on GSAP's ticker, so it stays in sync with ScrollTrigger.
-- The hero name slides up letter by letter, then the diagram draws its lines and the dots start moving along them (`animateMotion` in the SVG).
-- "What I do" pins on screens 900px and up and scrolls sideways. Smaller screens get a normal grid.
-- In "How it fits together" the line on the left fills in as you scroll and each layer lights up as it passes the middle.
-- Buttons follow the cursor a little and the blue cards have a light that follows it, mouse only.
+- Hero (CSS): the name slides up letter by letter, the headline word by word, then the diagram draws its lines and the dots start moving along them (`animateMotion` in the SVG).
+- Anything with `data-reveal` or `data-split` fades or slides in once when it scrolls into view (IntersectionObserver in `main.js`, animation in CSS).
+- In "How it fits together" the line on the left fills as you scroll (CSS scroll-driven animation) and each layer lights up as it passes the middle.
+- Desktop only (`motion.js`): "What I do" pins and scrolls sideways, Lenis smooths the mouse wheel, buttons follow the cursor a little and the blue cards have a light that follows it.
 - Reduced motion in the OS turns all of it off.
-- If `main.js` fails to load, the hero still shows up after 2.5 seconds.
+- If `main.js` fails to load, everything still shows up after 3 seconds.
