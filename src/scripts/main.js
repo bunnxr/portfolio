@@ -176,9 +176,11 @@ function scrollScenes() {
     scaleY: 1, ease: 'none',
     scrollTrigger: { trigger: '.layers', start: 'top 65%', end: 'bottom 55%', scrub: 0.6 },
   });
+  // full-width on phones, so they rise instead of sliding in from the right (no sideways overflow)
+  const wide = window.matchMedia('(min-width: 900px)').matches;
   $$('.layer').forEach((layer) => {
     gsap.from(layer, {
-      x: 48, autoAlpha: 0, duration: 1.2, ease: 'expo.out',
+      ...(wide ? { x: 48 } : { y: 40 }), autoAlpha: 0, duration: 1.2, ease: 'expo.out',
       scrollTrigger: { trigger: layer, start: 'top 88%', once: true },
     });
     ScrollTrigger.create({ trigger: layer, start: 'top 62%', end: 'bottom 38%', toggleClass: 'on' });
