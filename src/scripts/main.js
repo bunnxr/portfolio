@@ -60,10 +60,8 @@ $$('a[href^="#"]').forEach((a) => {
 if (reduce) {
   html.classList.remove('js');
 } else {
-  html.classList.add('gsap-loop');
   intro();
   scrollScenes();
-  marquee();
   if (finePointer) pointerFx();
 }
 
@@ -102,8 +100,7 @@ function intro() {
 
 /* ---------- everything driven by scroll ---------- */
 function scrollScenes() {
-  // reading progress + nav behaviour
-  gsap.to('.progress', { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: 0.3 } });
+  // nav behaviour
   const nav = $('.nav');
   ScrollTrigger.create({
     start: 0, end: 'max',
@@ -198,21 +195,6 @@ function scrollScenes() {
   // fonts change text width, so re-measure once they are in
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ScrollTrigger.refresh());
   window.addEventListener('load', () => ScrollTrigger.refresh());
-}
-
-/* ---------- tool marquee that speeds up and flips with scroll ---------- */
-function marquee() {
-  const track = $('.marquee-track');
-  if (!track) return;
-  const loop = gsap.to(track, { xPercent: -50, ease: 'none', duration: 45, repeat: -1 });
-  loop.totalTime(loop.duration() * 200); // room to run backwards
-  if (!lenis) return;
-  let dir = 1;
-  lenis.on('scroll', (e) => {
-    if (e.direction) dir = e.direction;
-    const boost = 1 + Math.min(Math.abs(e.velocity) / 5, 6);
-    gsap.to(loop, { timeScale: dir * boost, duration: 0.4, ease: 'power2.out', overwrite: true });
-  });
 }
 
 /* ---------- pointer effects (mouse/trackpad only) ---------- */

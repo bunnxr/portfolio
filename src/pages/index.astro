@@ -3,9 +3,8 @@ import '@fontsource-variable/inter';
 import '@fontsource-variable/space-grotesk';
 import '@fontsource-variable/roboto-mono';
 import '../styles/global.css';
-import { site, tools, expertise, projects, layers, bench, skills, studying } from '../data/content.js';
+import { site, expertise, projects, layers, bench, skills, studying } from '../data/content.js';
 
-const loop = [...tools, ...tools];
 const year = new Date().getFullYear();
 ---
 <!doctype html>
@@ -15,7 +14,7 @@ const year = new Date().getFullYear();
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{site.title}</title>
   <meta name="description" content={site.description} />
-  <meta name="theme-color" content="#1240e0" />
+  <meta name="theme-color" content="#050609" />
   <link rel="canonical" href={site.url} />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <meta property="og:type" content="website" />
@@ -42,8 +41,6 @@ const year = new Date().getFullYear();
     <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></symbol>
   </svg>
 
-  <div class="progress" aria-hidden="true"></div>
-
   <header class="nav">
     <div class="wrap nav-in">
       <a class="logo" href="#top" aria-label="Back to top"><i></i>{site.handle}</a>
@@ -54,7 +51,7 @@ const year = new Date().getFullYear();
         <a href="#skills">Skills</a>
       </nav>
       <div class="nav-cta">
-        <a class="btn ghost small hide-sm" href={site.resume}>Résumé</a>
+        <a class="btn ghost small hide-sm" href={site.resume}>Resume</a>
         <a class="btn primary small" href="#contact" data-magnetic>Contact</a>
       </div>
     </div>
@@ -64,14 +61,11 @@ const year = new Date().getFullYear();
     <section class="hero" id="top">
       <div class="wrap hero-grid">
         <div class="hero-copy">
-          <p class="chip" data-intro><span class="live"></span>{site.status}</p>
           <h1 class="name"><span class="line">{site.first}</span><span class="line">{site.last}</span></h1>
           <p class="lead">{site.lead}</p>
           <p class="sub" data-intro>{site.sub}</p>
           <div class="ctas" data-intro>
-            <a class="btn primary" href="#work" data-magnetic>See the work <svg class="ic"><use href="#i-arrow" /></svg></a>
-            <button class="btn ghost" type="button" data-copy={site.email} data-magnetic><svg class="ic"><use href="#i-copy" /></svg>{site.email}</button>
-          </div>
+            <a class="btn primary" href="#work" data-magnetic>See the work <svg class="ic"><use href="#i-arrow" /></svg></a>          </div>
         </div>
 
         <figure class="topo" aria-label="Diagram of how I ship: a git push runs a CI/CD pipeline that deploys to Kubernetes and AWS, monitored and served through Cloudflare">
@@ -138,12 +132,6 @@ const year = new Date().getFullYear();
         </figure>
       </div>
     </section>
-
-    <div class="marquee" aria-hidden="true">
-      <div class="marquee-track">
-        {loop.map((t) => (<span class="mq">{t}</span>))}
-      </div>
-    </div>
 
     <section class="work" id="work">
       <div class="wrap work-head">
@@ -247,7 +235,7 @@ const year = new Date().getFullYear();
         <div class="ctas" data-reveal>
           <button class="btn light" type="button" data-copy={site.email} data-magnetic><svg class="ic"><use href="#i-copy" /></svg>Copy email</button>
           <a class="btn outline" href={site.github} data-magnetic><svg class="ic"><use href="#i-github" /></svg>{site.githubLabel}</a>
-          <a class="btn outline" href={site.resume} data-magnetic>Résumé</a>
+          <a class="btn outline" href={site.resume} data-magnetic>Resume</a>
         </div>
       </div>
     </section>

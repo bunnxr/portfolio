@@ -14,17 +14,9 @@ export const site = {
   github: 'https://github.com/bunnxr',
   githubLabel: 'github.com/bunnxr',
   resume: '/resume.pdf', // drop your exported CV into public/resume.pdf
-  status: 'Open to CloudOps and DevOps roles',
   lead: 'Cloud and DevOps engineer. I run Kubernetes clusters, the cloud servers under them and the CI/CD pipelines that ship to them.',
   sub: 'Docker and AWS are where I spend most of my time: containerising apps, deploying them through pipelines, and keeping the servers they run on patched, monitored and secure.',
 };
-
-// Scrolling band under the hero
-export const tools = [
-  'Kubernetes', 'Docker', 'AWS', 'CI/CD', 'Linux', 'Compose', 'EC2', 'GitHub',
-  'Cloudflare', 'Oracle Cloud', 'Proxmox VE', 'Tailscale', 'Nginx', 'Caddy',
-  'Prometheus', 'Grafana', 'Uptime Kuma', 'Bash', 'PowerShell', 'Windows Server',
-];
 
 // Cards in the horizontal blue "What I do" section.
 // icon: one of #i-k8s #i-pipe #i-box #i-cloud #i-server #i-bolt #i-home
