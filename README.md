@@ -1,55 +1,56 @@
-# bunnxr portfolio
+# bunnxr.com
 
-A one-page portfolio built with **Astro + GSAP (ScrollTrigger) + Lenis**, deployed to **Cloudflare Workers** as static assets.
+My portfolio. One page, built with Astro, GSAP and Lenis, running on Cloudflare Workers.
 
-## Run it locally
-
-You need Node.js (LTS).
+## Running it
 
 ```bash
 npm install
-npm run dev            # http://localhost:4321, reloads when you save a file
-npm run dev -- --host  # also reachable from your phone on the LAN
+npm run dev            # http://localhost:4321
+npm run dev -- --host  # open it on my phone over the LAN
 ```
 
-Check the production build before deploying:
+To check the production build:
 
 ```bash
 npm run build
 npm run preview
 ```
 
-## Edit content
+## Where things are
 
-Almost everything you'd change is in **`src/data/content.js`**: name, headline, the "What I do" cards, projects, stack layers, skills and contact links.
-
-| File | What it is |
+| File | What's in it |
 |---|---|
-| `src/data/content.js` | All text and lists |
-| `src/pages/index.astro` | Page structure and the hero network diagram (SVG) |
-| `src/styles/global.css` | Colours, type and layout (tokens at the top) |
-| `src/scripts/main.js` | Every animation (Lenis + GSAP) |
-| `public/` | Static files served as-is (favicon, résumé) |
+| `src/data/content.js` | All the text: headline, cards, projects, skills, links |
+| `src/pages/index.astro` | The page itself, including the pipeline diagram (SVG) |
+| `src/styles/global.css` | All styles, colours at the top |
+| `src/scripts/main.js` | Smooth scroll and animations |
+| `worker.js` | Sends short links on bunnxr.com to the shortener |
+| `public/` | Files served as they are (favicon, resume) |
 
-Things to fill in:
+To change any text, edit `content.js`. Adding or removing cards there is fine; the sideways scroll works out its own length.
 
-1. **`public/resume.pdf`**: export your LaTeX CV and drop it here. The Resume buttons link to it.
-2. Add or remove cards in the `expertise` array (blue horizontal section) or the `projects` array (grid). The horizontal scroll adjusts its length automatically.
+The resume buttons point to `public/resume.pdf`.
 
-## Deploy to Cloudflare Workers
+## Deploying
 
-Deployed by Workers Builds: the GitHub repo is connected in the Cloudflare dashboard (Workers → Create → Import a repository) with build command `npm run build` and deploy command `npx wrangler deploy`, so every push to `main` goes live.
+Pushing to `main` deploys it. The repo is connected to the `portfolio` worker in the Cloudflare dashboard with Workers Builds:
 
-- **Domains** are managed in the dashboard (Workers → portfolio → Settings → Domains & Routes). `wrangler.jsonc` declares none, so a deploy never changes them.
-- **Caching**: the files in `dist` are stored on Cloudflare's edge and served without running the Worker. `public/_headers` caches the hashed `/_astro/*` files for a year; HTML revalidates on every visit (cheap 304s), so a new deploy shows up at once.
-- **Short links**: bunnxr.com is shared with the `shortener` Worker. A path that is not a file here (`bunnxr.com/00games`, `bunnxr.com/gta6.mp4`) runs `worker.js`, which hands it to the shortener through the `SHORTENER` service binding; if the shortener has nothing for it, the portfolio's 404 page is shown.
+- build: `npm run build`
+- deploy: `npx wrangler deploy`
 
-## How the motion works
+Domains are set in the dashboard under Settings → Domains & Routes.
 
-- **Lenis** smooths the scroll and drives ScrollTrigger from GSAP's ticker, so both run on the same frame.
-- **Hero**: name and headline rise out of masks letter by letter and word by word, then the network diagram draws its links and packets start flowing (native SVG `animateMotion`, so it costs almost nothing).
-- **What I do** pins on screens 900px and wider and scrolls sideways. On smaller screens the cards stack.
-- **Stack**: the spine draws with scroll, and each layer lights up as it crosses the middle of the screen.
-- Buttons are magnetic and cards get a cursor spotlight, but only on a mouse or trackpad.
-- Only `transform` and `opacity` are animated. With **reduced motion** turned on in the OS, smooth scroll and animations switch off and everything shows immediately.
-- If the script fails to load, the page still shows all content after 2.5 s (fallback in `<head>`).
+**Short links.** bunnxr.com is shared with my shortener. Cloudflare serves the site's own files directly. Any other path (like `bunnxr.com/00games`) goes to `worker.js`, which passes it to the `shortener` worker. If the shortener doesn't know it, the 404 page is shown.
+
+**Caching.** Everything in `dist/` is served from Cloudflare's edge. Files in `/_astro/` have a hash in their name, so `public/_headers` caches them for a year. HTML is revalidated on every visit, so a new deploy shows up immediately.
+
+## Animations
+
+- Lenis does the smooth scrolling and runs on GSAP's ticker, so it stays in sync with ScrollTrigger.
+- The hero name slides up letter by letter, then the diagram draws its lines and the dots start moving along them (`animateMotion` in the SVG).
+- "What I do" pins on screens 900px and up and scrolls sideways. Smaller screens get a normal grid.
+- In "How it fits together" the line on the left fills in as you scroll and each layer lights up as it passes the middle.
+- Buttons follow the cursor a little and the blue cards have a light that follows it, mouse only.
+- Reduced motion in the OS turns all of it off.
+- If `main.js` fails to load, the hero still shows up after 2.5 seconds.

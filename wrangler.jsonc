@@ -1,7 +1,7 @@
-// Cloudflare Workers: the static site in ./dist, served from Cloudflare's edge.
-// Deployed by Workers Builds from GitHub (build: npm run build, deploy: npx wrangler deploy).
-// Hostnames are attached in the dashboard (Worker > Settings > Domains & Routes), not here,
-// so a deploy never adds or removes them.
+// Deployed from GitHub with Workers Builds:
+//   build:  npm run build
+//   deploy: npx wrangler deploy
+// Domains are set in the Cloudflare dashboard, not here.
 {
   "name": "portfolio",
   "main": "worker.js",
@@ -9,10 +9,9 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    // A path that is not a file falls through to worker.js (short links), not straight to 404.html.
+    // paths that aren't files go to worker.js instead of straight to the 404 page
     "not_found_handling": "none"
   },
-  // Short links and file links on bunnxr.com (bunnxr.com/00games, bunnxr.com/gta6.mp4)
-  // are still answered by the shortener Worker, reached through this binding.
+  // short links on bunnxr.com are handled by the shortener worker
   "services": [{ "binding": "SHORTENER", "service": "shortener" }]
 }

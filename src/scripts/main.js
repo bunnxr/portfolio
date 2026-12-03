@@ -1,109 +1,127 @@
-// Motion for the portfolio: Lenis smooth scrolling + GSAP/ScrollTrigger.
-// Everything animates transform/opacity only, so it stays on the GPU.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 
 gsap.registerPlugin(ScrollTrigger);
-window.__motion = true;
+window.motionLoaded = true; // tells the fallback in <head> that this script ran
 
 const html = document.documentElement;
-const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const finePointer = window.matchMedia('(pointer: fine)').matches;
-const $ = (s, r = document) => r.querySelector(s);
-const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const hasMouse = window.matchMedia('(pointer: fine)').matches;
 
-/* ---------- split text into masked words or characters ---------- */
-function split(el, mode = 'word') {
+const $ = (selector) => document.querySelector(selector);
+const $$ = (selector) => [...document.querySelectorAll(selector)];
+
+// Wraps every word (or letter) of an element in two spans, so the inner one
+// can slide up from behind the outer one, which hides overflow.
+// Returns the inner spans, ready to animate.
+function splitText(el, by = 'word') {
   const text = el.textContent.trim().replace(/\s+/g, ' ');
   el.setAttribute('aria-label', text);
   el.textContent = '';
+
+  const parts = by === 'letter' ? [...text] : text.split(' ');
   const inners = [];
-  const parts = mode === 'char' ? [...text] : text.split(' ');
+
   parts.forEach((part, i) => {
-    if (mode === 'word' && i > 0) el.append(' ');
-    if (part === ' ') { el.append(' '); return; }
+    if (by === 'word' && i > 0) el.append(' ');
+    if (part === ' ') {
+      el.append(' ');
+      return;
+    }
     const mask = document.createElement('span');
     mask.className = 'mask';
     mask.setAttribute('aria-hidden', 'true');
+
     const inner = document.createElement('span');
-    inner.className = 'mi';
+    inner.className = 'mask-inner';
     inner.textContent = part;
+
     mask.append(inner);
     el.append(mask);
     inners.push(inner);
   });
+
   return inners;
 }
 
-/* ---------- smooth scroll ---------- */
+// ---- Smooth scrolling ----
+
 let lenis = null;
-if (!reduce) {
+
+if (!reducedMotion) {
   lenis = new Lenis({ lerp: 0.085, smoothWheel: true, wheelMultiplier: 0.95, touchMultiplier: 1.4 });
   lenis.on('scroll', ScrollTrigger.update);
   gsap.ticker.add((time) => lenis.raf(time * 1000));
   gsap.ticker.lagSmoothing(0);
 }
 
-$$('a[href^="#"]').forEach((a) => {
-  a.addEventListener('click', (e) => {
-    const id = a.getAttribute('href');
-    const target = id.length > 1 ? document.querySelector(id) : null;
+// in-page links (#work, #contact, ...)
+$$('a[href^="#"]').forEach((link) => {
+  link.addEventListener('click', (e) => {
+    const id = link.getAttribute('href');
+    const target = id.length > 1 ? $(id) : null;
     if (!target) return;
+
     e.preventDefault();
-    if (lenis) lenis.scrollTo(target, { offset: id === '#top' ? 0 : -72, duration: 1.5 });
-    else target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+    if (lenis) {
+      lenis.scrollTo(target, { offset: id === '#top' ? 0 : -72, duration: 1.5 });
+    } else {
+      target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
+    }
   });
 });
 
-/* ---------- reduced motion: show everything and stop ---------- */
-if (reduce) {
+// With reduced motion on, skip all animation and just show the page.
+if (reducedMotion) {
   html.classList.remove('js');
 } else {
-  intro();
-  scrollScenes();
-  if (finePointer) pointerFx();
+  heroIntro();
+  scrollAnimations();
+  if (hasMouse) mouseEffects();
 }
 
-/* ---------- hero intro ---------- */
-function intro() {
-  const chars = $$('.name .line').flatMap((line) => split(line, 'char'));
-  const words = split($('.lead'), 'word');
-  const solid = $$('.topo .link.solid');
-  solid.forEach((p) => {
-    const len = p.getTotalLength();
-    gsap.set(p, { strokeDasharray: len, strokeDashoffset: len });
+// ---- Hero ----
+
+function heroIntro() {
+  const letters = $$('.name .line').flatMap((line) => splitText(line, 'letter'));
+  const words = splitText($('.headline'));
+
+  // hide the diagram's lines so they can be drawn in
+  const lines = $$('.diagram .link.solid');
+  lines.forEach((path) => {
+    const length = path.getTotalLength();
+    gsap.set(path, { strokeDasharray: length, strokeDashoffset: length });
   });
+
   html.classList.add('ready');
 
-  const tl = gsap.timeline({ defaults: { ease: 'expo.out', duration: 1.3 } });
-  tl.from(chars, { yPercent: 118, stagger: 0.03 }, 0.1)
+  // the number at the end of each step is when it starts, in seconds
+  gsap.timeline({ defaults: { ease: 'expo.out', duration: 1.3 } })
+    .from(letters, { yPercent: 118, stagger: 0.03 }, 0.1)
+    .from('.nav-inner > *', { y: -18, autoAlpha: 0, stagger: 0.08, duration: 1 }, 0.2)
+    .from('.diagram', { y: 46, autoAlpha: 0, scale: 0.965, duration: 1.6 }, 0.3)
     .from(words, { yPercent: 118, stagger: 0.022, duration: 1.15 }, 0.35)
     .from('.hero [data-intro]', { y: 28, autoAlpha: 0, stagger: 0.09, duration: 1.2 }, 0.55)
-    .from('.topo', { y: 46, autoAlpha: 0, scale: 0.965, duration: 1.6 }, 0.3)
-    .from('.topo .node', { y: 14, autoAlpha: 0, stagger: 0.07, duration: 1 }, 0.7)
-    .to(solid, { strokeDashoffset: 0, stagger: 0.12, duration: 1.1, ease: 'power3.inOut' }, 0.9)
-    .from('.topo .link.dash, .topo .lbl', { autoAlpha: 0, stagger: 0.05, duration: 0.8 }, 1.5)
-    .to('.topo .pk', { autoAlpha: 1, stagger: 0.06, duration: 0.6 }, 1.8)
-    .from('.nav-in > *', { y: -18, autoAlpha: 0, stagger: 0.08, duration: 1 }, 0.2);
+    .from('.diagram .node', { y: 14, autoAlpha: 0, stagger: 0.07, duration: 1 }, 0.7)
+    .to(lines, { strokeDashoffset: 0, stagger: 0.12, duration: 1.1, ease: 'power3.inOut' }, 0.9)
+    .from('.diagram .link.dashed, .diagram .label', { autoAlpha: 0, stagger: 0.05, duration: 0.8 }, 1.5)
+    .to('.diagram .packet', { autoAlpha: 1, stagger: 0.06, duration: 0.6 }, 1.8);
 
-  // gentle parallax as the hero leaves
-  gsap.to('.topo svg', {
-    yPercent: -6, ease: 'none',
-    scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true },
-  });
-  gsap.to('.hero-copy', {
-    yPercent: 8, ease: 'none',
-    scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true },
-  });
+  // slight parallax while scrolling past the hero
+  const leavingHero = { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true };
+  gsap.to('.diagram svg', { yPercent: -6, ease: 'none', scrollTrigger: leavingHero });
+  gsap.to('.hero-copy', { yPercent: 8, ease: 'none', scrollTrigger: { ...leavingHero } });
 }
 
-/* ---------- everything driven by scroll ---------- */
-function scrollScenes() {
-  // nav behaviour
+// ---- Everything that happens on scroll ----
+
+function scrollAnimations() {
+  // nav gets a background once you scroll, and hides while scrolling down
   const nav = $('.nav');
   ScrollTrigger.create({
-    start: 0, end: 'max',
+    start: 0,
+    end: 'max',
     onUpdate(self) {
       const y = self.scroll();
       nav.classList.toggle('scrolled', y > 24);
@@ -111,141 +129,208 @@ function scrollScenes() {
     },
   });
 
-  // section headings: words rise out of masks
-  $$('[data-split]').forEach((el) => {
-    const words = split(el, 'word');
-    gsap.from(words, {
-      yPercent: 118, duration: 1.2, ease: 'expo.out', stagger: 0.045,
-      scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+  // section headings: words slide up into place
+  $$('[data-split]').forEach((heading) => {
+    gsap.from(splitText(heading), {
+      yPercent: 118,
+      duration: 1.2,
+      ease: 'expo.out',
+      stagger: 0.045,
+      scrollTrigger: { trigger: heading, start: 'top 88%', once: true },
     });
   });
 
-  // generic fade-up reveals
+  // anything with data-reveal fades up when it comes into view
   $$('[data-reveal]').forEach((el) => {
     gsap.from(el, {
-      y: 42, autoAlpha: 0, duration: 1.2, ease: 'expo.out',
+      y: 42,
+      autoAlpha: 0,
+      duration: 1.2,
+      ease: 'expo.out',
       scrollTrigger: { trigger: el, start: 'top 90%', once: true },
     });
   });
 
-  // selected work: pinned horizontal track on wide screens, simple reveals elsewhere
-  const mm = gsap.matchMedia();
-  mm.add('(min-width: 900px)', () => {
+  workSection();
+  stackSection();
+
+  // project and skill cards come in a row at a time
+  ['.skill', '.project'].forEach((selector) => {
+    ScrollTrigger.batch(selector, {
+      start: 'top 90%',
+      once: true,
+      onEnter: (row) => gsap.from(row, { y: 44, autoAlpha: 0, duration: 1.15, ease: 'expo.out', stagger: 0.08 }),
+    });
+  });
+
+  // web fonts change text sizes, so measure again once they've loaded
+  document.fonts?.ready.then(() => ScrollTrigger.refresh());
+  window.addEventListener('load', () => ScrollTrigger.refresh());
+}
+
+// "What I do": on desktop the section pins and the cards scroll sideways.
+// On smaller screens the cards are a normal grid and just fade in.
+function workSection() {
+  const media = gsap.matchMedia();
+
+  media.add('(min-width: 900px)', () => {
     const work = $('.work');
     const view = $('.work-view');
     const track = $('.work-track');
+
     work.classList.add('pinned');
     view.scrollLeft = 0;
-    const dist = () => Math.max(0, track.scrollWidth - view.clientWidth);
 
-    const move = gsap.to(track, {
-      x: () => -dist(), ease: 'none',
+    // how far the track has to move so the last card ends at the right edge
+    const scrollDistance = () => Math.max(0, track.scrollWidth - view.clientWidth);
+
+    const slide = gsap.to(track, {
+      x: () => -scrollDistance(),
+      ease: 'none',
       scrollTrigger: {
-        trigger: work, start: 'top top', end: () => '+=' + dist(),
-        pin: true, scrub: 0.9, anticipatePin: 1, invalidateOnRefresh: true,
+        trigger: work,
+        start: 'top top',
+        end: () => `+=${scrollDistance()}`,
+        pin: true,
+        scrub: 0.9,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
       },
     });
-    gsap.to('.work-bar i', {
-      scaleX: 1, ease: 'none',
-      scrollTrigger: { trigger: work, start: 'top top', end: () => '+=' + dist(), scrub: 0.9, invalidateOnRefresh: true },
+
+    gsap.to('.work-progress i', {
+      scaleX: 1,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: work,
+        start: 'top top',
+        end: () => `+=${scrollDistance()}`,
+        scrub: 0.9,
+        invalidateOnRefresh: true,
+      },
     });
+
     gsap.from('.card', {
-      y: 80, autoAlpha: 0, duration: 1.3, ease: 'expo.out', stagger: 0.08,
+      y: 80,
+      autoAlpha: 0,
+      duration: 1.3,
+      ease: 'expo.out',
+      stagger: 0.08,
       scrollTrigger: { trigger: work, start: 'top 65%', once: true },
     });
-    // icons spin a little as each card slides past
+
+    // each card's icon turns a little as the card slides in
     $$('.card').forEach((card) => {
-      gsap.fromTo(card.querySelector('.card-ic'), { rotate: -20 }, {
-        rotate: 0, ease: 'none',
-        scrollTrigger: { trigger: card, containerAnimation: move, start: 'left right', end: 'left 40%', scrub: true },
+      gsap.fromTo(card.querySelector('.card-icon'), { rotate: -20 }, {
+        rotate: 0,
+        ease: 'none',
+        scrollTrigger: { trigger: card, containerAnimation: slide, start: 'left right', end: 'left 40%', scrub: true },
       });
     });
+
     return () => work.classList.remove('pinned');
   });
-  mm.add('(max-width: 899px)', () => {
+
+  media.add('(max-width: 899px)', () => {
     $$('.card').forEach((card) => {
       gsap.from(card, {
-        y: 50, autoAlpha: 0, duration: 1.2, ease: 'expo.out',
+        y: 50,
+        autoAlpha: 0,
+        duration: 1.2,
+        ease: 'expo.out',
         scrollTrigger: { trigger: card, start: 'top 90%', once: true },
       });
     });
   });
+}
 
-  // stack: spine draws with scroll, layers light up as they pass the middle
-  gsap.fromTo('.spine i', { scaleY: 0 }, {
-    scaleY: 1, ease: 'none',
+// "How it fits together": the line on the left fills in as you scroll,
+// and each layer lights up while it's in the middle of the screen.
+function stackSection() {
+  gsap.fromTo('.timeline i', { scaleY: 0 }, {
+    scaleY: 1,
+    ease: 'none',
     scrollTrigger: { trigger: '.layers', start: 'top 65%', end: 'bottom 55%', scrub: 0.6 },
   });
-  // full-width on phones, so they rise instead of sliding in from the right (no sideways overflow)
-  const wide = window.matchMedia('(min-width: 900px)').matches;
+
+  // on phones the layers are full width, so sliding in from the side
+  // would push the page wider than the screen. They slide up instead.
+  const isDesktop = window.matchMedia('(min-width: 900px)').matches;
+
   $$('.layer').forEach((layer) => {
     gsap.from(layer, {
-      ...(wide ? { x: 48 } : { y: 40 }), autoAlpha: 0, duration: 1.2, ease: 'expo.out',
+      ...(isDesktop ? { x: 48 } : { y: 40 }),
+      autoAlpha: 0,
+      duration: 1.2,
+      ease: 'expo.out',
       scrollTrigger: { trigger: layer, start: 'top 88%', once: true },
     });
-    ScrollTrigger.create({ trigger: layer, start: 'top 62%', end: 'bottom 38%', toggleClass: 'on' });
+    ScrollTrigger.create({ trigger: layer, start: 'top 62%', end: 'bottom 38%', toggleClass: 'active' });
   });
-
-  // project and skill cards stagger in by row
-  ['.skill', '.proj'].forEach((sel) => {
-    ScrollTrigger.batch(sel, {
-      start: 'top 90%', once: true,
-      onEnter: (batch) => gsap.from(batch, { y: 44, autoAlpha: 0, duration: 1.15, ease: 'expo.out', stagger: 0.08 }),
-    });
-  });
-
-  // fonts change text width, so re-measure once they are in
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ScrollTrigger.refresh());
-  window.addEventListener('load', () => ScrollTrigger.refresh());
 }
 
-/* ---------- pointer effects (mouse/trackpad only) ---------- */
-function pointerFx() {
+// ---- Mouse only ----
+
+function mouseEffects() {
+  // buttons lean towards the cursor
   $$('[data-magnetic]').forEach((el) => {
-    const xTo = gsap.quickTo(el, 'x', { duration: 0.6, ease: 'power3' });
-    const yTo = gsap.quickTo(el, 'y', { duration: 0.6, ease: 'power3' });
+    const moveX = gsap.quickTo(el, 'x', { duration: 0.6, ease: 'power3' });
+    const moveY = gsap.quickTo(el, 'y', { duration: 0.6, ease: 'power3' });
+
     el.addEventListener('pointermove', (e) => {
-      const r = el.getBoundingClientRect();
-      xTo((e.clientX - r.left - r.width / 2) * 0.28);
-      yTo((e.clientY - r.top - r.height / 2) * 0.4);
+      const box = el.getBoundingClientRect();
+      moveX((e.clientX - box.left - box.width / 2) * 0.28);
+      moveY((e.clientY - box.top - box.height / 2) * 0.4);
     });
-    el.addEventListener('pointerleave', () => { xTo(0); yTo(0); });
+    el.addEventListener('pointerleave', () => {
+      moveX(0);
+      moveY(0);
+    });
   });
+
+  // soft light that follows the cursor on the blue cards (see .card::before)
   $$('.card').forEach((card) => {
     card.addEventListener('pointermove', (e) => {
-      const r = card.getBoundingClientRect();
-      card.style.setProperty('--mx', `${e.clientX - r.left}px`);
-      card.style.setProperty('--my', `${e.clientY - r.top}px`);
+      const box = card.getBoundingClientRect();
+      card.style.setProperty('--mouse-x', `${e.clientX - box.left}px`);
+      card.style.setProperty('--mouse-y', `${e.clientY - box.top}px`);
     });
   });
 }
 
-/* ---------- copy email + toast ---------- */
+// ---- Copy email ----
+
 const toast = $('.toast');
 let toastTimer;
-function showToast(msg) {
-  toast.textContent = msg;
+
+function showToast(message) {
+  toast.textContent = message;
   toast.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
 }
-$$('[data-copy]').forEach((btn) => {
-  btn.addEventListener('click', async () => {
-    const value = btn.dataset.copy;
+
+$$('[data-copy]').forEach((button) => {
+  button.addEventListener('click', async () => {
+    const email = button.dataset.copy;
     try {
-      await navigator.clipboard.writeText(value);
+      await navigator.clipboard.writeText(email);
       showToast('Email copied');
     } catch {
-      window.location.href = 'mailto:' + value;
+      // clipboard blocked, open the mail app instead
+      window.location.href = `mailto:${email}`;
     }
   });
 });
 
-/* ---------- local time in the footer ---------- */
+// ---- Footer clock ----
+
 const clock = $('[data-clock]');
 if (clock) {
-  const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' });
-  const tick = () => { clock.textContent = fmt.format(new Date()) + ' IST'; };
-  tick();
-  setInterval(tick, 15000);
+  const format = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' });
+  const update = () => {
+    clock.textContent = `${format.format(new Date())} IST`;
+  };
+  update();
+  setInterval(update, 15000);
 }
