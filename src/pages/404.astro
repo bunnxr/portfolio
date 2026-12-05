@@ -1,22 +1,28 @@
 ---
+// The error page. As it is, it's the "not found" page. worker.js also uses it
+// for errors from the shortener and file links (expired, not valid, broken):
+// it changes data-kind and the texts marked data-code / data-heading / data-message.
 import '@fontsource-variable/space-grotesk';
 import '@fontsource-variable/roboto-mono';
 import '../styles/global.css';
+import Dog from '../components/Dog.astro';
 ---
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
   <title>Not found · bunnxr</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 </head>
-<body>
-  <main class="container not-found">
-    <p class="not-found-code">404</p>
-    <h2>This route doesn’t resolve.</h2>
-    <p>The page you asked for isn’t on this server.</p>
-    <p><a class="btn primary" href="/">Back home</a></p>
+<body data-kind="lost">
+  <main class="container error-page">
+    <Dog />
+    <p class="error-code" data-code>404 · Not found</p>
+    <h1 data-heading>Nothing to fetch here.</h1>
+    <p class="error-message" data-message>The dog sniffed everywhere, but there’s nothing at this address. The link may be mistyped, or it was removed.</p>
+    <p class="error-actions"><a class="btn primary" href="/">Go to bunnxr.com</a></p>
   </main>
 </body>
 </html>

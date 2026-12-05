@@ -1,0 +1,102 @@
+---
+// The dog on the error page. One drawing with three poses, picked by the
+// data-kind attribute on <body> (see "Error page" in global.css):
+//   lost     sniffing the ground, leaving paw prints   (404)
+//   expired  curled up asleep                          (410)
+//   invalid  head tilted, confused                     (403)
+//   broken   confused, next to the cable it pulled out (5xx)
+// Parts that move are their own groups, so the CSS can pose and animate them.
+---
+<svg class="dog-scene" viewBox="0 0 480 280" role="img" aria-label="A dog">
+  <!-- ground -->
+  <ellipse class="shadow" cx="200" cy="238" rx="150" ry="9" />
+  <line class="ground" x1="10" y1="236" x2="470" y2="236" />
+
+  <!-- paw prints, left behind while it sniffs around (lost) -->
+  <g class="prints">
+    {[40, 78, 116].map((x, i) => (
+      <g class="print" style={`--i: ${i}`} transform={`translate(${x} ${i % 2 ? 244 : 248}) scale(.8)`}>
+        <ellipse cx="0" cy="0" rx="5" ry="4" />
+        <circle cx="-5" cy="-6" r="2" />
+        <circle cx="0" cy="-8" r="2" />
+        <circle cx="5" cy="-6" r="2" />
+      </g>
+    ))}
+  </g>
+
+  <!-- the cable it pulled out (broken) -->
+  <g class="cable">
+    <path class="cord" d="M10 229 C70 229 90 214 150 222 S310 238 378 226" />
+    <rect class="plug" x="376" y="218" width="22" height="15" rx="3" />
+    <rect class="prong" x="398" y="221" width="10" height="3" rx="1" />
+    <rect class="prong" x="398" y="227" width="10" height="3" rx="1" />
+    <g class="spark">
+      <path d="M414 216 l6 -6 M418 226 h9 M414 236 l6 6" />
+    </g>
+  </g>
+
+  <g class="dog">
+    <!-- legs on the far side, behind the body -->
+    <g class="legs">
+      <rect class="fur-dark" x="118" y="170" width="22" height="66" rx="10" />
+      <rect class="fur-dark" x="228" y="170" width="22" height="66" rx="10" />
+    </g>
+
+    <g class="upper">
+      <g class="tail">
+        <path d="M114 148 C94 140 84 120 92 100" />
+      </g>
+
+      <g class="torso">
+        <rect class="fur" x="100" y="118" width="172" height="74" rx="37" />
+        <ellipse class="spot" cx="150" cy="140" rx="26" ry="19" />
+      </g>
+    </g>
+
+    <!-- legs on the near side, in front of the body -->
+    <g class="legs">
+      <rect class="fur" x="132" y="172" width="24" height="64" rx="11" />
+      <rect class="fur" x="244" y="172" width="24" height="64" rx="11" />
+    </g>
+
+    <g class="upper">
+      <line class="neck" x1="250" y1="140" x2="288" y2="106" />
+      <line class="collar" x1="256" y1="108" x2="282" y2="137" />
+      <circle class="tag" cx="286" cy="144" r="6" />
+
+      <g class="head-pose">
+        <g class="head">
+          <circle class="fur" cx="298" cy="92" r="36" />
+          <rect class="snout" x="308" y="96" width="54" height="30" rx="15" />
+          <path class="mouth" d="M330 121 q10 6 22 0" />
+          <ellipse class="nose" cx="360" cy="102" rx="9" ry="7" />
+
+          <g class="eye">
+            <circle class="eye-open" cx="312" cy="82" r="5" />
+            <circle class="eye-shine" cx="314" cy="80" r="1.6" />
+          </g>
+          <path class="eye-closed" d="M306 83 q6 5 12 0" />
+
+          <g class="ear">
+            <path class="fur-dark" d="M300 57 C278 51 258 80 262 118 C265 127 277 125 280 114 C284 96 292 78 305 64 Z" />
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+
+  <!-- little puffs at its nose (lost) -->
+  <g class="sniffs">
+    <circle style="--i: 0" cx="348" cy="172" r="4" />
+    <circle style="--i: 1" cx="360" cy="166" r="3" />
+    <circle style="--i: 2" cx="338" cy="168" r="3" />
+  </g>
+
+  <!-- floating letters: z z z while asleep, ? while confused -->
+  <g class="zzz">
+    <text style="--i: 0" x="330" y="96">z</text>
+    <text style="--i: 1" x="344" y="78">z</text>
+    <text style="--i: 2" x="360" y="58">z</text>
+  </g>
+  <text class="huh" x="322" y="36">?</text>
+</svg>
