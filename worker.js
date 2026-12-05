@@ -6,13 +6,13 @@
 // a plain-text error, a browser gets the dog page (404.astro) instead, with
 // the right message for what went wrong.
 
-// What the page says for each kind of error. `kind` also picks the dog's pose.
+// What the page says for each kind of error.
 const PAGES = {
   lost: {
     kind: 'lost',
     title: 'Not found',
     heading: 'Nothing to fetch here.',
-    message: 'The dog sniffed everywhere, but there’s nothing at this address. The link may be mistyped, or it was removed.',
+    message: 'There’s nothing at this address. The link may be mistyped, or it was removed.',
   },
   expired: {
     kind: 'expired',
@@ -30,7 +30,7 @@ const PAGES = {
     kind: 'broken',
     title: 'Something broke',
     heading: 'Something broke on my end.',
-    message: 'The dog pulled out a cable. Try again in a minute.',
+    message: 'The dog is on it, eventually. Try again in a minute.',
   },
 };
 

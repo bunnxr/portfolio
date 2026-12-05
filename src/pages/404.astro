@@ -5,7 +5,6 @@
 import '@fontsource-variable/space-grotesk';
 import '@fontsource-variable/roboto-mono';
 import '../styles/global.css';
-import Dog from '../components/Dog.astro';
 ---
 <!doctype html>
 <html lang="en">
@@ -18,10 +17,30 @@ import Dog from '../components/Dog.astro';
 </head>
 <body data-kind="lost">
   <main class="container error-page">
-    <Dog />
+    <!-- the sleeping dog animation, filled in by the script below -->
+    <div class="dog-scene" data-dog aria-hidden="true"></div>
     <p class="error-code" data-code>404 · Not found</p>
     <h1 data-heading>Nothing to fetch here.</h1>
-    <p class="error-message" data-message>The dog sniffed everywhere, but there’s nothing at this address. The link may be mistyped, or it was removed.</p>
+    <p class="error-message" data-message>There’s nothing at this address. The link may be mistyped, or it was removed.</p>
   </main>
+
+  <script>
+    // Lottie animation (src/assets/dog-sleeping.json), played with the light
+    // build of lottie-web. Both only load on this page.
+    import lottie from 'lottie-web/build/player/lottie_light';
+    import dogAnimation from '../assets/dog-sleeping.json?url';
+
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const dog = lottie.loadAnimation({
+      container: document.querySelector('[data-dog]'),
+      renderer: 'svg',
+      loop: true,
+      autoplay: !still,
+      path: dogAnimation,
+    });
+
+    // with reduced motion, show one frame with the Zzz in the air
+    if (still) dog.addEventListener('DOMLoaded', () => dog.goToAndStop(40, true));
+  </script>
 </body>
 </html>

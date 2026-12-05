@@ -24,12 +24,12 @@ npm run preview
 | `src/data/content.js` | All the text: headline, cards, projects, skills, links |
 | `src/pages/index.astro` | The page itself, including the pipeline diagram (SVG) |
 | `src/components/SplitText.astro` | Splits headings into words/letters for the slide-up animation |
-| `src/components/Dog.astro` | The animated dog on the error page (its poses are in the CSS, "Error page") |
 | `src/styles/global.css` | All styles and the hero intro animation, colours at the top |
 | `src/scripts/main.js` | Small script for every device: scroll reveals, nav, copy email |
 | `src/scripts/motion.js` | GSAP and Lenis effects, loaded on desktop only |
 | `astro.config.mjs` | Also writes the Early Hints headers for the fonts after each build |
 | `worker.js` | Sends short links on bunnxr.com to the shortener, and shows the error page when they fail |
+| `src/assets/dog-sleeping.json` | The sleeping dog on the error page (a Lottie animation from LottieFiles, played with lottie-web) |
 | `src/assets/me.jpg` | My photo in the nav (Astro makes small WebP copies of it at build time) |
 | `public/` | Files served as they are (favicon) |
 
@@ -46,10 +46,10 @@ Domains are set in the dashboard under Settings → Domains & Routes.
 
 **Short links.** bunnxr.com is shared with my shortener. Cloudflare serves the site's own files directly. Any other path (like `bunnxr.com/00games`) goes to `worker.js`, which passes it to the `shortener` worker. If the shortener answers with a plain-text error, a browser gets the dog page (`404.astro`) instead, with the same status code:
 
-- 404: not found, the dog sniffs around
-- 410, or an "expired" message: link expired, the dog is asleep
-- 403: link not valid, the dog tilts its head
-- anything else: something broke, the dog has pulled out a cable
+- 404: not found
+- 410, or an "expired" message: link expired
+- 403: link not valid
+- anything else: something broke
 
 The texts for each are at the top of `worker.js`. The shortener's own pages (like the password page) and requests that aren't a browser opening a page are passed through unchanged.
 
