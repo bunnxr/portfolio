@@ -1,20 +1,48 @@
 ---
-// The dog on the error page. One drawing with three poses, picked by the
-// data-kind attribute on <body> (see "Error page" in global.css):
-//   lost     sniffing the ground, leaving paw prints   (404)
-//   expired  curled up asleep                          (410)
+// The golden retriever on the error page. One drawing with four poses, picked
+// by the data-kind attribute on <body> (see "Error page" in global.css):
+//   lost     nose down, sniffing, leaving paw prints   (404)
+//   expired  lying down asleep                         (410)
 //   invalid  head tilted, confused                     (403)
 //   broken   confused, next to the cable it pulled out (5xx)
 // Parts that move are their own groups, so the CSS can pose and animate them.
+// The coat is gradients plus a few fur strokes; the "fur" filter roughens the
+// outline a little so it reads as fur instead of a smooth shape. The coat
+// gradient is in drawing units, so parts that overlap blend without a seam.
 ---
-<svg class="dog-scene" viewBox="0 0 480 280" role="img" aria-label="A dog">
+<svg class="dog-scene" viewBox="0 0 480 280" role="img" aria-label="A golden retriever">
+  <defs>
+    <linearGradient id="coat" gradientUnits="userSpaceOnUse" x1="0" y1="100" x2="0" y2="236">
+      <stop offset="0" stop-color="#f1c47c" />
+      <stop offset=".45" stop-color="#d99a4e" />
+      <stop offset="1" stop-color="#a8692c" />
+    </linearGradient>
+    <linearGradient id="coat-far" gradientUnits="userSpaceOnUse" x1="0" y1="150" x2="0" y2="236">
+      <stop offset="0" stop-color="#b8772f" />
+      <stop offset="1" stop-color="#83501f" />
+    </linearGradient>
+    <linearGradient id="ear" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c8833b" />
+      <stop offset="1" stop-color="#975823" />
+    </linearGradient>
+    <radialGradient id="face" cx=".42" cy=".35" r=".75">
+      <stop offset="0" stop-color="#f4cd88" />
+      <stop offset=".55" stop-color="#d9994c" />
+      <stop offset="1" stop-color="#b3722f" />
+    </radialGradient>
+    <filter id="fur" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" />
+      <feDisplacementMap in="SourceGraphic" scale="3.5" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+  </defs>
+
   <!-- ground -->
-  <ellipse class="shadow" cx="200" cy="238" rx="150" ry="9" />
+  <ellipse class="shadow" cx="215" cy="238" rx="165" ry="9" />
   <line class="ground" x1="10" y1="236" x2="470" y2="236" />
 
   <!-- paw prints, left behind while it sniffs around (lost) -->
   <g class="prints">
-    {[40, 78, 116].map((x, i) => (
+    {[30, 64, 98].map((x, i) => (
       <g class="print" style={`--i: ${i}`} transform={`translate(${x} ${i % 2 ? 244 : 248}) scale(.8)`}>
         <ellipse cx="0" cy="0" rx="5" ry="4" />
         <circle cx="-5" cy="-6" r="2" />
@@ -26,77 +54,110 @@
 
   <!-- the cable it pulled out (broken) -->
   <g class="cable">
-    <path class="cord" d="M10 229 C70 229 90 214 150 222 S310 238 378 226" />
-    <rect class="plug" x="376" y="218" width="22" height="15" rx="3" />
-    <rect class="prong" x="398" y="221" width="10" height="3" rx="1" />
-    <rect class="prong" x="398" y="227" width="10" height="3" rx="1" />
+    <path class="cord" d="M10 229 C70 229 90 214 150 222 S330 238 420 226" />
+    <rect class="plug" x="418" y="218" width="22" height="15" rx="3" />
+    <rect class="prong" x="440" y="221" width="10" height="3" rx="1" />
+    <rect class="prong" x="440" y="227" width="10" height="3" rx="1" />
     <g class="spark">
-      <path d="M414 216 l6 -6 M418 226 h9 M414 236 l6 6" />
+      <path d="M456 216 l6 -6 M460 226 h9 M456 236 l6 6" />
     </g>
   </g>
 
   <g class="dog">
-    <!-- legs on the far side, behind the body -->
-    <g class="legs">
-      <rect class="fur-dark" x="118" y="170" width="22" height="66" rx="10" />
-      <rect class="fur-dark" x="228" y="170" width="22" height="66" rx="10" />
+    <!-- legs on the far side, in shadow behind the body -->
+    <g class="legs" filter="url(#fur)">
+      <path fill="url(#coat-far)" d="M138 168 C156 172 162 190 154 206 C150 216 150 226 152 232 L134 234 C132 222 130 212 126 202 C120 188 122 172 138 168 Z" />
+      <path fill="url(#coat-far)" d="M228 176 L248 176 L248 228 C248 232 252 234 254 236 L224 236 C226 230 228 226 228 220 Z" />
+      <ellipse fill="#7a4a1c" cx="143" cy="233" rx="12" ry="4.5" />
+      <ellipse fill="#7a4a1c" cx="240" cy="233" rx="13" ry="4.5" />
     </g>
 
     <g class="upper">
+      <!-- feathered plume of a tail -->
       <g class="tail">
-        <path d="M114 148 C94 140 84 120 92 100" />
+        <path filter="url(#fur)" fill="url(#coat)" d="M116 130 C92 124 66 136 50 162 L60 158 L52 172 L64 166 L58 182 L70 172 L68 186 C80 174 90 160 98 150 C104 144 110 141 118 141 Z" />
+        <path class="fur-light" d="M108 132 C88 132 72 144 62 160" />
       </g>
 
       <g class="torso">
-        <rect class="fur" x="100" y="118" width="172" height="74" rx="37" />
-        <ellipse class="spot" cx="150" cy="140" rx="26" ry="19" />
+        <path filter="url(#fur)" fill="url(#coat)" d="M118 126 C150 113 215 111 256 115 C282 119 293 150 287 176 C283 194 262 202 236 200 C205 198 180 190 160 192 C135 194 108 188 100 168 C94 150 100 132 118 126 Z" />
+        <!-- feathering: under the belly, the back of the thigh, the chest ruff -->
+        <path class="belly-fringe" filter="url(#fur)" fill="#c98a3e" d="M168 190 C186 196 204 200 238 199 L233 209 L227 201 L220 211 L213 202 L206 210 L199 201 L192 208 L185 199 L177 205 Z" />
+        <path filter="url(#fur)" fill="#d4954a" d="M106 158 L93 166 L102 169 L94 178 L104 178 L98 187 L112 184 Z" />
+        <path filter="url(#fur)" fill="#e6ad5f" d="M280 146 C292 160 293 178 285 192 L281 185 L282 198 L274 189 L272 199 L266 190 C272 176 276 160 280 146 Z" />
+        <!-- fur: light along the back, darker in the folds -->
+        <path class="fur-light" d="M140 122 C170 115 210 114 246 118" />
+        <path class="fur-light" d="M150 130 C170 124 196 122 220 124" />
+        <path class="fur-dark" d="M126 150 C136 164 140 176 134 188" />
+        <path class="fur-dark" d="M236 168 C248 176 258 182 272 182" />
+        <path class="fur-dark" d="M182 178 C196 184 214 186 230 184" />
       </g>
     </g>
 
     <!-- legs on the near side, in front of the body -->
-    <g class="legs">
-      <rect class="fur" x="132" y="172" width="24" height="64" rx="11" />
-      <rect class="fur" x="244" y="172" width="24" height="64" rx="11" />
+    <g class="legs" filter="url(#fur)">
+      <path fill="url(#coat)" d="M120 166 C140 170 148 188 140 204 C136 214 136 224 138 230 L118 233 C116 221 114 211 110 201 C104 187 106 171 120 166 Z" />
+      <path fill="url(#coat)" d="M244 178 L265 178 L265 228 C265 232 269 234 271 236 L240 236 C242 230 244 226 244 220 Z" />
+      <!-- feathering on the back of the front leg -->
+      <path fill="#c98a3e" d="M244 184 L237 193 L244 195 L238 204 L244 205 Z" />
+      <ellipse fill="#b4762f" cx="127" cy="232" rx="13" ry="5" />
+      <ellipse fill="#b4762f" cx="256" cy="233" rx="14" ry="5" />
     </g>
 
     <g class="upper">
-      <line class="neck" x1="250" y1="140" x2="288" y2="106" />
-      <line class="collar" x1="256" y1="108" x2="282" y2="137" />
-      <circle class="tag" cx="286" cy="144" r="6" />
+      <path class="neck" filter="url(#fur)" fill="url(#coat)" d="M246 120 C258 100 278 84 302 80 L322 122 C308 138 298 152 288 172 C276 160 262 140 246 120 Z" />
+      <path class="fur-light" d="M262 106 C272 96 284 90 298 87" />
+      <line class="collar" x1="270" y1="96" x2="296" y2="134" />
+      <circle class="tag" cx="298" cy="142" r="6" />
 
       <g class="head-pose">
         <g class="head">
-          <circle class="fur" cx="298" cy="92" r="36" />
-          <rect class="snout" x="308" y="96" width="54" height="30" rx="15" />
-          <path class="mouth" d="M330 121 q10 6 22 0" />
-          <ellipse class="nose" cx="360" cy="102" rx="9" ry="7" />
+          <!-- skull and muzzle -->
+          <path filter="url(#fur)" fill="url(#face)" d="M290 78 C292 57 312 47 332 51 C350 55 358 68 360 80 C374 83 388 86 394 93 C399 101 394 109 384 112 C370 116 352 114 340 117 C326 120 304 118 296 106 C290 98 288 88 290 78 Z" />
+          <!-- lighter top of the muzzle, darker lip -->
+          <path fill="#f0c784" opacity=".7" d="M352 80 C366 81 382 85 390 91 C380 90 366 90 354 92 Z" />
+          <path class="mouth" d="M386 105 C376 110 364 112 350 110" />
+          <path fill="#5a3418" opacity=".5" d="M352 110 C364 113 378 111 386 106 C382 113 368 117 354 115 Z" />
+          <path class="nose" d="M385 87 C392 85 399 88 399 94 C399 99 393 101 387 99 C382 97 381 90 385 87 Z" />
+          <circle fill="#fff" opacity=".35" cx="390" cy="89" r="1.6" />
 
+          <!-- brow, then the eye -->
+          <path fill="#b06f2e" opacity=".55" d="M336 66 C342 62 352 63 356 68 C350 67 342 68 336 70 Z" />
           <g class="eye">
-            <circle class="eye-open" cx="312" cy="82" r="5" />
-            <circle class="eye-shine" cx="314" cy="80" r="1.6" />
+            <ellipse class="eye-open" cx="347" cy="74" rx="5" ry="4.2" />
+            <circle class="eye-shine" cx="349" cy="72.5" r="1.4" />
           </g>
-          <path class="eye-closed" d="M306 83 q6 5 12 0" />
+          <path class="eye-closed" d="M341 75 q6 4 12 0" />
 
+          <!-- floppy ear with a wavy edge -->
           <g class="ear">
-            <path class="fur-dark" d="M300 57 C278 51 258 80 262 118 C265 127 277 125 280 114 C284 96 292 78 305 64 Z" />
+            <path filter="url(#fur)" fill="url(#ear)" d="M325 58 C310 55 299 64 297 79 C295 95 299 110 305 119 L309 114 L311 123 L316 117 L320 124 L323 115 C330 100 333 80 330 66 Z" />
+            <path class="fur-dark" d="M314 70 C310 84 310 98 314 110" />
           </g>
         </g>
       </g>
     </g>
   </g>
 
-  <!-- little puffs at its nose (lost) -->
+  <!-- scent drifting up off the ground into its nose (lost) -->
+  <g class="whiffs">
+    <path style="--i: 0" d="M404 232 C398 222 410 214 402 204 C396 196 404 188 396 180 C392 176 388 174 382 172" />
+    <path style="--i: 1" d="M384 234 C378 226 390 218 382 208 C376 200 386 192 378 184" />
+    <path style="--i: 2" d="M424 230 C416 220 428 212 418 202 C410 194 420 186 410 178 C404 174 396 172 388 171" />
+  </g>
+
+  <!-- little puffs out of its nose after each round of sniffs (lost) -->
   <g class="sniffs">
-    <circle style="--i: 0" cx="348" cy="172" r="4" />
-    <circle style="--i: 1" cx="360" cy="166" r="3" />
-    <circle style="--i: 2" cx="338" cy="168" r="3" />
+    <circle style="--i: 0" cx="374" cy="176" r="4" />
+    <circle style="--i: 1" cx="386" cy="170" r="3" />
+    <circle style="--i: 2" cx="364" cy="172" r="3" />
   </g>
 
   <!-- floating letters: z z z while asleep, ? while confused -->
   <g class="zzz">
-    <text style="--i: 0" x="330" y="96">z</text>
-    <text style="--i: 1" x="344" y="78">z</text>
-    <text style="--i: 2" x="360" y="58">z</text>
+    <text style="--i: 0" x="360" y="92">z</text>
+    <text style="--i: 1" x="374" y="74">z</text>
+    <text style="--i: 2" x="390" y="54">z</text>
   </g>
-  <text class="huh" x="322" y="36">?</text>
+  <text class="huh" x="352" y="34">?</text>
 </svg>
